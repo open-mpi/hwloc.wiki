@@ -445,6 +445,9 @@ where "A.B.C" is obviously the numbers that are relevant for your new
 release series (e.g., "1.1.0").  Note that we include the C value in
 the tag, even if it's zero.
 
+> **NOTE:** Be sure to use the `-a` option so that an annotated Git
+> tag is created.  See git-tag(1) for more details.
+
 Once you have made this tag, edit the `VERSION` file on the branch and
 increment the version number so that it is now "A.(B+1).0a1".  This
 ensures that we don't make new nightly snapshot tarballs that have the
