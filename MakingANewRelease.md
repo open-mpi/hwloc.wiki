@@ -97,7 +97,7 @@ $ git tag hwloc-A.B-branch vA.B
 $ git push origin vA.B
 $ git push origin hwloc-A.B-branch
 $ git push origin master
-``
+```
 
 ### Build Server
 
