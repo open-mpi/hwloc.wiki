@@ -20,7 +20,6 @@ Announces
 We usually announce the release to the following mailing lists:
 
 * hwloc-announce@open-mpi.org
-* runtime@labri.fr
 * linux-kernel@vger.kernel.org
 * users@lists.grid5000.fr
 
@@ -51,23 +50,23 @@ those same exact versions for every official release in that series.
 If you end up upgrading the version of Autotools that you're using, it
 is best to edit
 [source:/contrib/dist/make_dist_tarball](https://github.com/open-mpi/hwloc/blob/master/contrib/dist/make_dist_tarball)
-(on the trunk -- *before* you make the Git branch for the new series)
+(on the master -- *before* you make the Git branch for the new series)
 to set these versions.  Run the script to ensure that these versions
-work properly with the trunk.  Tune up anything that you need on the
-trunk to make these versions work.  Once it's all working, commit the
+work properly with the master branch.  Tune up anything that you need on the
+master branch to make these versions work.  Once it's all working, commit the
 new version of make_dist_tarball with those version numbers back to
-the trunk.
+the master branch.
 
 ### API Version
 
 If the API has changed, increasing HWLOC_API_VERSION in hwloc.h is
 usually a good idea.  This should only be needed for major
-releases. Do it in trunk before branching.
+releases. Do it in master before branching.
 
 ### Git
 
 The main thing to do is to create a release branch in Git.  Once you
-get the trunk in a good state, branch it.  Note that there is a naming
+get the master branch in a good state, branch it.  Note that there is a naming
 convention for branches:
 
 ```sh
@@ -88,8 +87,17 @@ and [page
 2](http://www.gnu.org/software/libtool/manual/html_node/Updating-version-info.html#Updating-version-info). And
 commit these changes.
 
-Back on the trunk, edit the VERSION file and ensure that it is now set
+Back on the master branch, edit the VERSION file and ensure that it is now set
 to version A.(B+1) and its greek is set to something like "a1".
+
+Once everything is ready, push everything to github, as well as a tag on the new branch so that the nightly script (git describe) uses vA.B instead of dev as the basename.
+
+```sh
+$ git tag hwloc-A.B-branch vA.B
+$ git push origin vA.B
+$ git push origin hwloc-A.B-branch
+$ git push origin master
+``
 
 ### Build Server
 
