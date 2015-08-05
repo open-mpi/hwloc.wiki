@@ -12,7 +12,7 @@ The hwloc Git repository can be found here:
 https://github.com/open-mpi/hwloc
 
  * [Ticket for miscellaneous
-   TODOs](https://svn.open-mpi.org/trac/hwloc/ticket/15)
+   TODOs](https://github.com/open-mpi/hwloc/issues/16)
  * [[How to make Git commit messages affect Github issues|GithubCommitMessages]]
  * [[Rough notes from Sep 9 2009 teleconf|meetings-09-09-2009]]
  * [[How to make a new release or a new release series|MakingANewRelease]]
