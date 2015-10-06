@@ -331,6 +331,7 @@ tarball).
      Libtool documentation for instructions:
      [page 1](http://www.gnu.org/software/libtool/manual/html_node/Libtool-versioning.html#Libtool-versioning) and
      [page 2](http://www.gnu.org/software/libtool/manual/html_node/Updating-version-info.html#Updating-version-info)
+   * Also update the HWLOC_VERSION in contrib/windows/private_config.h
    * You must commit the modified VERSION values back to Git
 1. **NOTE:** Each hwloc release branch requires a specific tuple of
    Autoconf/Automake/Libtool.  **You are strongly discouraged from
