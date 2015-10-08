@@ -16,6 +16,16 @@ Replace with HWLOC_OBJ_L1CACHE, ..., HWLOC_OBJ_L5CACHE, HWLOC_OBJ_L1ICACHE, ...,
 hwloc_get_cache_type_depth() is not really needed to disambiguate cache types anymore.
 hwloc_obj_type_is_cache(), hwloc_obj_type_is_dcache() and hwloc_obj_type_is_icache() may be used to check whether a given type is a cache, data/unified cache or instruction cache.
 
+```
+I/O children
+```
+I/O children are not in the main object children list anymore. They are in the list starting at obj->io_first_child and whose size if obj->io_arity.
+
+```
+Misc children
+```
+Misc children are not in the main object children list anymore. They are in the list starting at obj->misc_first_child and whose size if obj->misc_arity.
+
 ```.c
 hwloc_topology_insert_misc_object_by_cpuset();
 ```
