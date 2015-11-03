@@ -31,85 +31,66 @@ hwloc_topology_insert_misc_object_by_cpuset() is replaced with hwloc_topology_al
 
 hwloc_topology_insert_misc_object_by_parent() is replaced with hwloc_topology_insert_misc_object()
 
-```.c
-hwloc_topology_set_fsroot();
-```
-Removed. The HWLOC_FSROOT environment variable is still supported for the same behavior.
+## hwloc_topology_set_fsroot() removed
 
-```.c
-hwloc_obj_type_sscanf();
-```
+hwloc_topology_set_fsroot() was removed. For remote/offline debugging, the HWLOC_FSROOT environment variable is still supported for the same behavior.
+
+## hwloc_obj_type_sscanf() modified
+
 Pass an union hwloc_obj_attr_u instead of specific attributes. And get back attributes from the union cache or group fields.
 
-```.c
-hwloc_topology_ignore_type(topology, type);
-```
+## hwloc_topology_ignore_type() replaced
+
 Superseded by hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_NONE);
 
-```.c
-hwloc_topology_ignore_type_keep_structure(topology, type);
-```
+## hwloc_topology_ignore_type_keep_structure() replaced
+
 Superseded by hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_STRUCTURE);
 
-```.c
-hwloc_topology_ignore_all_keep_structure(topology);
-```
+Also, the meaning has changed (only entire levels may be ignored, instead of single objects), the old behavior is not available anymore.
+
+## hwloc_topology_ignore_all_keep_structure() replaced
+
 Superseded by hwloc_topology_set_all_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_STRUCTURE);
 
-```.c
-HWLOC_TOPOLOGY_FLAG_ICACHES
-```
+Also, the meaning has changed (only entire levels may be ignored, instead of single objects), the old behavior is not available anymore.
+
+## HWLOC_TOPOLOGY_FLAG_ICACHES replaced
+
 Superseded by hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
 
-```.c
-HWLOC_TOPOLOGY_FLAG_WHOLE_IO
-```
+## HWLOC_TOPOLOGY_FLAG_WHOLE_IO replaced
+
 Superseded by hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
 
-```.c
-HWLOC_TOPOLOGY_FLAG_IO_DEVICES
-HWLOC_TOPOLOGY_FLAG_IO_BRIDGES
-```
+# HWLOC_TOPOLOGY_FLAG_IO_DEVICES and HWLOC_TOPOLOGY_FLAG_IO_BRIDGES replaced
+
 Superseded by hwloc_topology_set_io_types_filter(topology, HWLOC_OBJ_BRIDGE, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
 
-```.c
-hwloc_fill_object_sets();
-```
+# hwloc_fill_object_sets() renamed
+
 Renamed into hwloc_obj_add_children_sets().
 
-```.c
-hwloc_obj_snprintf();
-```
+# hwloc_obj_snprintf() removed
+
 Removed, long-deprecated by hwloc_obj_type_snprintf() and hwloc_obj_attr_snprintf()
 
-```.c
-hwloc_topology_ignore_type_keep_structure();
-hwloc_topology_ignore_all_keep_structure();
-```
-The meaning has changed (only entire levels may be ignored, instead of single objects), the old behavior is not available anymore.
+## obj->online_cpuset removed
 
-```.c
-obj->online_cpuset
-```
 The field has been removed from hwloc_obj_t. Offline are simply listed in the complete_cpuset as previously.
 
-```.c
-hwloc_topology_set_custom();
-hwloc_custom_insert_topology();
-hwloc_custom_insert_group_object_by_parent();
-```
-```.sh
-hwloc-assembler
-hwloc-assembler-remote
-```
+## obj->os_level removed
+
+The object field has been removed.
+
+### Custom interface removed
+
+hwloc_topology_set_custom(), hwloc_custom_insert_topology() and hwloc_custom_insert_group_object_by_parent() removed from the API.
+
+The corresponding hwloc-assembler and hwloc-assembler-remote command-line tools also removed.
+
 The custom interface is not available anymore. Topologies always start with object with valid cpusets and nodesets.
 
-```.c
-HWLOC_MEMBIND_REPLICATE
-```
-Not available anymore (no supported operating system supports it).
+## HWLOC_MEMBIND_REPLICATE removed
 
-```.c
-obj->os_level
-```
-The object field has been removed.
+Not available anymore (no supported operating system supports it).
