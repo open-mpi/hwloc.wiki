@@ -47,6 +47,37 @@ hwloc_obj_type_sscanf();
 Pass an union hwloc_obj_attr_u instead of specific attributes. And get back attributes from the union cache or group fields.
 
 ```.c
+hwloc_topology_ignore_type(topology, type);
+```
+Superseded by hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_NONE);
+
+```.c
+hwloc_topology_ignore_type_keep_structure(topology, type);
+```
+Superseded by hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_STRUCTURE);
+
+```.c
+hwloc_topology_ignore_all_keep_structure(topology);
+```
+Superseded by hwloc_topology_set_all_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_STRUCTURE);
+
+```.c
+HWLOC_TOPOLOGY_FLAG_ICACHES
+```
+Superseded by hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
+
+```.c
+HWLOC_TOPOLOGY_FLAG_WHOLE_IO
+```
+Superseded by hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
+
+```.c
+HWLOC_TOPOLOGY_FLAG_IO_DEVICES
+HWLOC_TOPOLOGY_FLAG_IO_BRIDGES
+```
+Superseded by hwloc_topology_set_io_types_filter(topology, HWLOC_OBJ_BRIDGE, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
+
+```.c
 hwloc_fill_object_sets();
 ```
 Renamed into hwloc_obj_add_children_sets().
