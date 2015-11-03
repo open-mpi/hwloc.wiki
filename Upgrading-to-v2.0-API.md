@@ -12,31 +12,31 @@ To detect whether your building against hwloc 2.0.0 or later:
 
 ### HWLOC_OBJ_CACHE replaced
 
-Replaced with HWLOC_OBJ_L1CACHE, ..., HWLOC_OBJ_L5CACHE, HWLOC_OBJ_L1ICACHE, ..., HWLOC_OBJ_L3ICACHE.
+Replaced with `HWLOC_OBJ_L1CACHE`, ..., `HWLOC_OBJ_L5CACHE`, `HWLOC_OBJ_L1ICACHE`, ..., `HWLOC_OBJ_L3ICACHE`.
 
-hwloc_get_cache_type_depth() is not really needed to disambiguate cache types anymore.
+`hwloc_get_cache_type_depth()` is not really needed to disambiguate cache types anymore.
 
-hwloc_obj_type_is_cache(), hwloc_obj_type_is_dcache() and hwloc_obj_type_is_icache() may be used to check whether a given type is a cache, data/unified cache or instruction cache.
+`hwloc_obj_type_is_cache()`, `hwloc_obj_type_is_dcache()` and `hwloc_obj_type_is_icache()` may be used to check whether a given type is a cache, data/unified cache or instruction cache.
 
 ### I/O and Misc children
 
-I/O children are not in the main object children list anymore. They are in the list starting at obj->io_first_child and whose size if obj->io_arity.
+I/O children are not in the main object children list anymore. They are in the list starting at `obj->io_first_child` and whose size if `obj->io_arity`.
 
-Misc children are not in the main object children list anymore. They are in the list starting at obj->misc_first_child and whose size if obj->misc_arity.
+Misc children are not in the main object children list anymore. They are in the list starting at `obj->misc_first_child` and whose size if `obj->misc_arity`.
 
 ### hwloc_topology_insert_misc_object_by_cpuset() and hwloc_topology_insert_misc_object_by_parent() replaced
 
-hwloc_topology_insert_misc_object_by_cpuset() is replaced with hwloc_topology_alloc_group_object() and hwloc_topology_insert_group_object().
+`hwloc_topology_insert_misc_object_by_cpuset()` is replaced with `hwloc_topology_alloc_group_object()` and `hwloc_topology_insert_group_object()`.
 
-hwloc_topology_insert_misc_object_by_parent() is replaced with hwloc_topology_insert_misc_object()
+`hwloc_topology_insert_misc_object_by_parent()` is replaced with `hwloc_topology_insert_misc_object()`.
 
 ### hwloc_topology_set_fsroot() removed
 
-hwloc_topology_set_fsroot() was removed. For remote/offline debugging, the HWLOC_FSROOT environment variable is still supported for the same behavior.
+`hwloc_topology_set_fsroot()` was removed. For remote/offline debugging, the HWLOC_FSROOT environment variable is still supported for the same behavior.
 
 ### hwloc_obj_type_sscanf() modified
 
-Pass an union hwloc_obj_attr_u instead of specific attributes. And get back attributes from the union cache or group fields.
+Pass an `union hwloc_obj_attr_u` instead of specific attributes. And get back attributes from the union `cache` or `group` fields.
 
 ### hwloc_topology_ignore_type() replaced
 
@@ -86,15 +86,15 @@ hwloc_topology_set_io_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
 
 ### hwloc_fill_object_sets() renamed
 
-Renamed into hwloc_obj_add_children_sets().
+Renamed into `hwloc_obj_add_children_sets()`.
 
 ### hwloc_obj_snprintf() removed
 
-Removed, long-deprecated by hwloc_obj_type_snprintf() and hwloc_obj_attr_snprintf()
+Removed, long-deprecated by `hwloc_obj_type_snprintf()` and `hwloc_obj_attr_snprintf()`.
 
 ### obj->online_cpuset removed
 
-The field has been removed from hwloc_obj_t. Offline are simply listed in the complete_cpuset as previously.
+The field has been removed from `hwloc_obj_t`. Offline are simply listed in the complete_cpuset as previously.
 
 ### obj->os_level removed
 
@@ -106,8 +106,8 @@ Not available anymore (no supported operating system supports it).
 
 ### Custom interface removed
 
-hwloc_topology_set_custom(), hwloc_custom_insert_topology() and hwloc_custom_insert_group_object_by_parent() removed from the API.
+`hwloc_topology_set_custom()`, `hwloc_custom_insert_topology()` and `hwloc_custom_insert_group_object_by_parent()` removed from the API.
 
-The corresponding hwloc-assembler and hwloc-assembler-remote command-line tools also removed.
+The corresponding `hwloc-assembler` and `hwloc-assembler-remote` command-line tools also removed.
 
 The custom interface is not available anymore. Topologies always start with object with valid cpusets and nodesets.
