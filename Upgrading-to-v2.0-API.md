@@ -1,3 +1,7 @@
+Here is a list of recommended ways to work-around API changes.
+
+# Detecting the hwloc version
+
 To detect whether your building against hwloc 2.0.0 or later:
 
 ```.c
@@ -6,8 +10,7 @@ To detect whether your building against hwloc 2.0.0 or later:
 #endif
 ```
 
-Here is a list of recommended ways to work-around API changes:
-
+# HWLOC_OBJ_CACHE replaced
 
 ```.c
 HWLOC_OBJ_CACHE
