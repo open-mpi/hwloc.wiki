@@ -47,27 +47,42 @@ hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_NONE);
 
 ### hwloc_topology_ignore_type_keep_structure() replaced
 
-Superseded by hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_STRUCTURE);
+Superseded by
+```.c
+hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_STRUCTURE);
+```
 
 Also, the meaning has changed (only entire levels may be ignored, instead of single objects), the old behavior is not available anymore.
 
 ### hwloc_topology_ignore_all_keep_structure() replaced
 
-Superseded by hwloc_topology_set_all_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_STRUCTURE);
+Superseded by
+```.c
+hwloc_topology_set_all_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_STRUCTURE);
+```
 
 Also, the meaning has changed (only entire levels may be ignored, instead of single objects), the old behavior is not available anymore.
 
 ### HWLOC_TOPOLOGY_FLAG_ICACHES replaced
 
-Superseded by hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
+Superseded by
+```.c
+hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
+```
 
 ### HWLOC_TOPOLOGY_FLAG_WHOLE_IO replaced
 
-Superseded by hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
+Superseded by
+```.c
+hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
+```
 
 ### HWLOC_TOPOLOGY_FLAG_IO_DEVICES and HWLOC_TOPOLOGY_FLAG_IO_BRIDGES replaced
 
-Superseded by hwloc_topology_set_io_types_filter(topology, HWLOC_OBJ_BRIDGE, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
+Superseded by
+```.c
+hwloc_topology_set_io_types_filter(topology, HWLOC_OBJ_BRIDGE, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
+```
 
 ### hwloc_fill_object_sets() renamed
 
@@ -85,6 +100,10 @@ The field has been removed from hwloc_obj_t. Offline are simply listed in the co
 
 The object field has been removed.
 
+### HWLOC_MEMBIND_REPLICATE removed
+
+Not available anymore (no supported operating system supports it).
+
 ### Custom interface removed
 
 hwloc_topology_set_custom(), hwloc_custom_insert_topology() and hwloc_custom_insert_group_object_by_parent() removed from the API.
@@ -92,7 +111,3 @@ hwloc_topology_set_custom(), hwloc_custom_insert_topology() and hwloc_custom_ins
 The corresponding hwloc-assembler and hwloc-assembler-remote command-line tools also removed.
 
 The custom interface is not available anymore. Topologies always start with object with valid cpusets and nodesets.
-
-### HWLOC_MEMBIND_REPLICATE removed
-
-Not available anymore (no supported operating system supports it).
