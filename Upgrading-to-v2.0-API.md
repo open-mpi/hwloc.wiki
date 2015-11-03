@@ -81,7 +81,7 @@ hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
 
 Superseded by
 ```.c
-hwloc_topology_set_io_types_filter(topology, HWLOC_OBJ_BRIDGE, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
+hwloc_topology_set_io_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
 ```
 
 ### hwloc_fill_object_sets() renamed
