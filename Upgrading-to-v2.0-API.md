@@ -13,7 +13,9 @@ To detect whether your building against hwloc 2.0.0 or later:
 ### HWLOC_OBJ_CACHE replaced
 
 Replaced with HWLOC_OBJ_L1CACHE, ..., HWLOC_OBJ_L5CACHE, HWLOC_OBJ_L1ICACHE, ..., HWLOC_OBJ_L3ICACHE.
+
 hwloc_get_cache_type_depth() is not really needed to disambiguate cache types anymore.
+
 hwloc_obj_type_is_cache(), hwloc_obj_type_is_dcache() and hwloc_obj_type_is_icache() may be used to check whether a given type is a cache, data/unified cache or instruction cache.
 
 ### I/O and Misc children
@@ -38,7 +40,10 @@ Pass an union hwloc_obj_attr_u instead of specific attributes. And get back attr
 
 ### hwloc_topology_ignore_type() replaced
 
-Superseded by hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_NONE);
+Superseded by
+```.c
+hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_NONE);
+```
 
 ### hwloc_topology_ignore_type_keep_structure() replaced
 
