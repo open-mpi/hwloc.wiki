@@ -12,10 +12,7 @@ To detect whether your building against hwloc 2.0.0 or later:
 
 ### HWLOC_OBJ_CACHE replaced
 
-```.c
-HWLOC_OBJ_CACHE
-```
-Replace with HWLOC_OBJ_L1CACHE, ..., HWLOC_OBJ_L5CACHE, HWLOC_OBJ_L1ICACHE, ..., HWLOC_OBJ_L3ICACHE.
+Replaced with HWLOC_OBJ_L1CACHE, ..., HWLOC_OBJ_L5CACHE, HWLOC_OBJ_L1ICACHE, ..., HWLOC_OBJ_L3ICACHE.
 hwloc_get_cache_type_depth() is not really needed to disambiguate cache types anymore.
 hwloc_obj_type_is_cache(), hwloc_obj_type_is_dcache() and hwloc_obj_type_is_icache() may be used to check whether a given type is a cache, data/unified cache or instruction cache.
 
