@@ -84,6 +84,10 @@ Superseded by
 hwloc_topology_set_io_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
 ```
 
+### hwloc_topology_diff_load_xml(), hwloc_topology_diff_load_xmlbuffer(), hwloc_topology_diff_export_xml(), hwloc_topology_diff_export_xmlbuffer() and hwloc_topology_diff_destroy() lost the topology argument
+
+The first argument (topology) isn't needed anymore.
+
 ### hwloc_fill_object_sets() renamed
 
 Renamed into `hwloc_obj_add_children_sets()`.
