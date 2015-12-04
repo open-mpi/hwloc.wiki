@@ -92,6 +92,14 @@ The first argument (topology) isn't needed anymore.
 
 Renamed into `hwloc_obj_add_children_sets()`.
 
+### hwloc_obj_type_of_string() removed
+
+Removed, deprecated by `hwloc_obj_type_sscanf()`
+
+### hwloc_distribute() and hwloc_distributev() removed
+
+Removed, deprecated by `hwloc_distrib()`
+
 ### hwloc_obj_snprintf() removed
 
 Removed, long-deprecated by `hwloc_obj_type_snprintf()` and `hwloc_obj_attr_snprintf()`.
