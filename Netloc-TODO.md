@@ -1,21 +1,32 @@
 Random ideas for Netloc:
 
-Don't make reader's API public, we won't get external readers anytime soon, just keep it private for now so that we can break things as we wish. This may imply to make dc.h private too.
+# General organization
 
-Drop non-IB readers for now?
+* Rename netloc into netloc-fullgraph and make netloc-scotch the main netloc which uses netloc-fullgraph or synthetic topologies for Cray/BGQ/Tofu/...
 
-Integrate extract-dats into gather-ib?
+# Public API
 
-Don't have extract-dats call reader which calls reader-ib-general which requires Perl...
+* Don't make reader's API public, we won't get external readers anytime soon, just keep it private for now so that we can break things as we wish. This may imply to make dc.h private too.
 
-Remove jansson. Files should be easy to parse/generate, do it manually to avoid the crappy dependency.
+* See if netloc/map.h is useful for now. If the first release focuses on scotch, map doesn't matter.
 
-Remove Perl stuff, except for scripts like gather_ib_raw.
+# Readers
 
-See if netloc/map.h is useful for now. If the first release focuses on scotch, map doesn't matter.
+* Drop non-IB readers for now?
 
-Rename lsnettopo/lsmap into netloc-ls and netloc-lsmap?
-Move netloc tools to their own utils/netloc/ subdirectory
+* Integrate extract-dats into gather-ib?
 
-Rename netloc into netloc-fullgraph and make netloc-scotch the main netloc which uses netloc-fullgraph or synthetic topologies for Cray/BGQ/Tofu/...
+* Don't have extract-dats call reader which calls reader-ib-general which requires Perl...
+
+* Remove Perl stuff, except for scripts like gather_ib_raw. Or least make sure we don't have to install a .pm during make install
+
+# Dependencies
+
+* Remove jansson. Files should be easy to parse/generate, do it manually to avoid the crappy dependency.
+
+# Tools
+
+* Move netloc tools to their own utils/netloc/ subdirectory
+
+* Rename lsnettopo/lsmap into netloc-ls and netloc-lsmap?
 
