@@ -30,3 +30,7 @@ Random ideas for Netloc:
 
 * Rename lsnettopo/lsmap into netloc-ls and netloc-lsmap?
 
+# Misc
+
+* fix many asprintf warnings
+* change fields from int to unsigned when appropriate
