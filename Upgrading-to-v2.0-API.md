@@ -34,9 +34,15 @@ Misc children are not in the main object children list anymore. They are in the 
 
 `hwloc_topology_set_fsroot()` was removed. For remote/offline debugging, the HWLOC_FSROOT environment variable is still supported for the same behavior.
 
-### hwloc_obj_type_sscanf() modified
+### hwloc_obj_type_string() replaced
 
-Pass an `union hwloc_obj_attr_u` instead of specific attributes. And get back attributes from the union `cache` or `group` fields.
+`hwloc_type_name()` replaces it.
+
+### hwloc_obj_type_sscanf() deprecated
+
+`hwloc_type_sscanf()` extends it by passing a `union hwloc_obj_attr_u` which may receive cache, group, bridge or OS device attributes.
+
+`hwloc_type_sscanf_as_depth()` is also added to directly return the corresponding level depth within a topology.
 
 ### hwloc_topology_ignore_type() replaced
 
