@@ -122,6 +122,14 @@ The object field has been removed.
 
 Not available anymore (no supported operating system supports it).
 
+### *_membind_nodeset() memory binding interfaces deprecated
+
+Use the variant without _nodeset suffix and pass the new HWLOC_MEMBIND_BYNODESET flag
+
+### hwloc_cpuset_from/to_nodeset_strict() deprecated
+
+Now useless since all topologies are NUMA. Use the variant without the _strict suffi
+
 ### Custom interface removed
 
 `hwloc_topology_set_custom()`, `hwloc_custom_insert_topology()` and `hwloc_custom_insert_group_object_by_parent()` removed from the API.
