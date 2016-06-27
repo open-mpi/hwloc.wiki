@@ -12,14 +12,14 @@
 
 | **CPU Binding** | Linux | AIX | Mac OS X | HP-UX  | Solaris | Windows | FreeBSD | NetBSD |
 |:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-| Get Current Process |
-| Set Current Process |
-| Get Another Process |
-| Set Another Process |
-| Get Current Thread | 
-| Set Current Thread | 
-| Set Another Thread |
-| Get Another Thread |
+| Get Current Process | :white_check_mark: | :white_check_mark: | :x: | :x: | :white_check_mark: | :wavy_dash: | :white_check_mark: | :white_check_mark: |
+| Set Current Process | :white_check_mark: | :white_check_mark: | :x: | :white_check_mark: | :white_check_mark: | :wavy_dash: | :white_check_mark: | :white_check_mark: |
+| Get Another Process | :white_check_mark: | :white_check_mark: | :x: | :x: | :white_check_mark: | :wavy_dash: | :white_check_mark: | :white_check_mark: |
+| Set Another Process | :white_check_mark: | :white_check_mark: | :x: | :white_check_mark: | :white_check_mark: | :wavy_dash: | :white_check_mark: | :white_check_mark: |
+| Get Current Thread | :white_check_mark: | :white_check_mark: | :x: | :x: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| Set Current Thread | :white_check_mark: | :white_check_mark: | :x: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| Set Another Thread | :white_check_mark: | :white_check_mark: | :x: | :x: | :x: | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| Get Another Thread | :white_check_mark: | :white_check_mark: | :x: | :white_check_mark: | :x: | :x: | :white_check_mark: | :white_check_mark: |
 
 ***
 
