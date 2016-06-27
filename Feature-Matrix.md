@@ -6,7 +6,7 @@
 | Cores           | :white_check_mark: | :white_check_mark: | :white_check_mark: | :x: | :white_check_mark: | :white_check_mark: | :x: | :white_check_mark: | :x: |
 | Caches          | :white_check_mark: | :wavy_dash: | :wavy_dash: | :x: | :x: | :white_check_mark: | :x: | :white_check_mark: | :x: |
 | Distance Groups | :white_check_mark: | :x: | :x: | :x: | :white_check_mark: | :x: | :x: | :x: | :x: |
-| I/O | :white_check_mark: | :wavy_dash: | :wavy_dash: | :wavy_dash: | :wavy_dash: | :x: | :wavy_dash: | :x: | :wavy_dash: | I/O locality only on Linux |
+| I/O | :white_check_mark: | :wavy_dash: | :wavy_dash: | :wavy_dash: | :wavy_dash: | :x: | :wavy_dash: | :x: | :wavy_dash: | requires libpciaccess. actual locality only on Linux |
 
 ***
 
@@ -23,8 +23,8 @@
 
 ***
 
-| **Getting current CPU location** | Linux | AIX | Windows | Other |
-|:--:|:--:|:--:|:--:|:--:|
-| Current Process | :white_check_mark: | :x: | :x: | :x: |
-| Another Process | :white_check_mark: | :x: | :x: | :x: |
-| Current Thread | :white_check_mark: | :white_check_mark: | :white_check_mark: | :x: |
+| **Getting current CPU location** | Linux | AIX | Windows |
+|:--:|:--:|:--:|:--:|
+| Current Process | :white_check_mark: | :x: | :x: |
+| Another Process | :white_check_mark: | :x: | :x: |
+| Current Thread | :white_check_mark: | :white_check_mark: | :white_check_mark: |
