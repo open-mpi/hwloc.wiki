@@ -34,40 +34,27 @@ Misc children are not in the main object children list anymore. They are in the 
 
 `hwloc_topology_set_fsroot()` was removed. For remote/offline debugging, the HWLOC_FSROOT environment variable is still supported for the same behavior.
 
-### hwloc_obj_type_string() replaced
+### hwloc_obj_type_string() replaced, hwloc_obj_snprintf() removed
 
 `hwloc_type_name()` replaces it.
 
-### hwloc_obj_type_sscanf() deprecated
+hwloc_obj_snprintf() removed because long-deprecated by `hwloc_obj_type_snprintf()` and `hwloc_obj_attr_snprintf()`.
 
-`hwloc_type_sscanf()` extends it by passing a `union hwloc_obj_attr_u` which may receive cache, group, bridge or OS device attributes.
+### hwloc_obj_type_sscanf() deprecated, hwloc_obj_type_of_string() removed
+
+`hwloc_type_sscanf()` extends `hwloc_obj_type_sscanf()` by passing a `union hwloc_obj_attr_u` which may receive cache, group, bridge or OS device attributes.
 
 `hwloc_type_sscanf_as_depth()` is also added to directly return the corresponding level depth within a topology.
 
-### hwloc_topology_ignore_type() replaced
+### hwloc_topology_ignore_type(), hwloc_topology_ignore_type_keep_structure() and hwloc_topology_ignore_all_keep_structure() replaced
 
-Superseded by
+Respectively superseded by
 ```.c
 hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_NONE);
-```
-
-### hwloc_topology_ignore_type_keep_structure() replaced
-
-Superseded by
-```.c
 hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_STRUCTURE);
-```
-
-Also, the meaning has changed (only entire levels may be ignored, instead of single objects), the old behavior is not available anymore.
-
-### hwloc_topology_ignore_all_keep_structure() replaced
-
-Superseded by
-```.c
 hwloc_topology_set_all_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_STRUCTURE);
 ```
-
-Also, the meaning has changed (only entire levels may be ignored, instead of single objects), the old behavior is not available anymore.
+Also, the meaning of KEEP_STRUCTURE has changed (only entire levels may be ignored, instead of single objects), the old behavior is not available anymore.
 
 ### HWLOC_TOPOLOGY_FLAG_ICACHES replaced
 
@@ -76,17 +63,11 @@ Superseded by
 hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
 ```
 
-### HWLOC_TOPOLOGY_FLAG_WHOLE_IO replaced
+### HWLOC_TOPOLOGY_FLAG_WHOLE_IO, HWLOC_TOPOLOGY_FLAG_IO_DEVICES and HWLOC_TOPOLOGY_FLAG_IO_BRIDGES replaced
 
-Superseded by
+Respectively by
 ```.c
 hwloc_topology_set_icache_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);
-```
-
-### HWLOC_TOPOLOGY_FLAG_IO_DEVICES and HWLOC_TOPOLOGY_FLAG_IO_BRIDGES replaced
-
-Superseded by
-```.c
 hwloc_topology_set_io_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
 ```
 
@@ -94,21 +75,17 @@ hwloc_topology_set_io_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
 
 The first argument (topology) isn't needed anymore.
 
+### Distances API totally rewritten
+
+Now in hwloc/distances.h
+
 ### hwloc_fill_object_sets() renamed
 
 Renamed into `hwloc_obj_add_children_sets()`.
 
-### hwloc_obj_type_of_string() removed
-
-Removed, deprecated by `hwloc_obj_type_sscanf()`
-
 ### hwloc_distribute() and hwloc_distributev() removed
 
 Removed, deprecated by `hwloc_distrib()`
-
-### hwloc_obj_snprintf() removed
-
-Removed, long-deprecated by `hwloc_obj_type_snprintf()` and `hwloc_obj_attr_snprintf()`.
 
 ### obj->online_cpuset removed
 
@@ -128,7 +105,7 @@ Use the variant without _nodeset suffix and pass the new HWLOC_MEMBIND_BYNODESET
 
 ### hwloc_cpuset_from/to_nodeset_strict() deprecated
 
-Now useless since all topologies are NUMA. Use the variant without the _strict suffi
+Now useless since all topologies are NUMA. Use the variant without the _strict suffix
 
 ### Custom interface removed
 
