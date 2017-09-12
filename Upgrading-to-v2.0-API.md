@@ -80,6 +80,17 @@ hwloc_topology_set_io_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
 
 # XML changes
 
+### 2.0 XML files are not compatible with 1.x
+
+2.0 can load 1.x files, with some caveats:
+* Only NUMA-distances are imported. Others are ignored, but they were never used by default anyway.
+
+2.0 can export 1.x-compatible files, with some caveats:
+* Only NUMA-distances are exported. Others are dropped, but they were never used by default anyway.
+* Topologies with multiple local NUMA nodes (e.g. KNL in flat/hybrid mode) only keep their first local NUMA nodes (the KNL MCDRAM NUMA node is dropped).
+
+Users are advised to negociate hwloc versions between exporter and importer: If the importer isn't 2.x, the exporter should export to 1.x. Otherwise, things should work by default. See below.
+
 ### hwloc_topology_export_xml() and hwloc_topology_export_xmlbuffer() have a new flags argument
 
 Flags may be used to force a hwloc-1.x-compatible XML export:
