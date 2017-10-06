@@ -93,7 +93,10 @@ Users are advised to negociate hwloc versions between exporter and importer: If 
 
 ### hwloc_topology_export_xml() and hwloc_topology_export_xmlbuffer() have a new flags argument
 
-Flags may be used to force a hwloc-1.x-compatible XML export:
+Flags may be used to force a hwloc-1.x-compatible XML export. **This should be negociated/detected between the importer and the exporter processes so that the most recent XML format is used**:
+* If both always support 2.0, don't pass any flag.
+* When the importer uses hwloc 1.x, export with HWLOC_TOPOLOGY_EXPORT_XML_FLAG_V1. Otherwise the importer will fail to import.
+* When the exporter uses hwloc 1.x, a 2.0 importer can import without problem.
 
 ```.c
 #if HWLOC_API_VERSION >= 0x20000
