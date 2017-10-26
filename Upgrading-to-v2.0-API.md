@@ -28,6 +28,88 @@ If using official releases, the library soname ensures you're using the right li
 
 # Object changes
 
+### Memory children
+
+NUMA nodes are not in the main tree anymore. They are attached under objects as *memory children*. This list starts at `obj->memory_first_child` and whose size if `obj->memory_arity`. Hence there can now exist two local NUMA nodes, for instance on KNL.
+
+The *normal* list of children (starting at `obj->first_child`, ending at `obj->last_child`, of size `obj->arity`, and available as the array `obj->children`) now only contains CPU-side objects: PUs, Cores, Packages, Caches, Groups, Machine and System.
+
+Hence there is a CPU-hierarchy using normal children, while memory is attached to that hierarchy depending on its affintiy.
+
+For instance:
+* a machine with 2 packages but a single NUMA node is now modeled as a "Machine" object with two "Package" children and one "NUMANode" memory children (displayed first in lstopo below).
+```
+Machine (1024MB total)
+  NUMANode L#0 (P#0 1024MB)
+  Package L#0
+    Core L#0 + PU L#0 (P#0)
+    Core L#1 + PU L#1 (P#1)
+  Package L#1
+    Core L#2 + PU L#2 (P#2)
+    Core L#3 + PU L#3 (P#3)
+```
+
+* a machine with 2 packages with one NUMA node and 2 cores in each is now
+```
+Machine (2048MB total)
+  Package L#0
+    NUMANode L#0 (P#0 1024MB)
+    Core L#0 + PU L#0 (P#0)
+    Core L#1 + PU L#1 (P#1)
+  Package L#1
+    NUMANode L#1 (P#1 1024MB)
+    Core L#2 + PU L#2 (P#2)
+    Core L#3 + PU L#3 (P#3)
+```
+
+* if there are two NUMA nodes per package:
+```
+Machine (4096MB total)
+  Package L#0
+    Group0 L#0
+      NUMANode L#0 (P#0 1024MB)
+      Core L#0 + PU L#0 (P#0)
+      Core L#1 + PU L#1 (P#1)
+    Group0 L#1
+      NUMANode L#1 (P#1 1024MB)
+      Core L#2 + PU L#2 (P#2)
+      Core L#3 + PU L#3 (P#3)
+  Package L#1
+    [...]
+```
+
+* In practice, there's usually a L3 instead of the above Group:
+```
+Machine (4096MB total)
+  Package L#0
+    L3 L#0 (16MB)
+      NUMANode L#0 (P#0 1024MB)
+      Core L#0 + PU L#0 (P#0)
+      Core L#1 + PU L#1 (P#1)
+    L3 L#1 (16MB)
+      NUMANode L#1 (P#1 1024MB)
+      Core L#2 + PU L#2 (P#2)
+      Core L#3 + PU L#3 (P#3)
+  Package L#1
+    [...]
+```
+
+Functions for iterating over the level of NUMA nodes still work fine.
+
+However, applications that ever walked up/down to find NUMANode parent/children must now be updated. For instance, finding a NUMANode parent should be replaced with finding a parent that has a memory child, and using that child.
+
+It is still possible to look at a nodeset and then iterate over NUMA nodes whose nodeset is included.
+
+
+
+### I/O and Misc children
+
+I/O children are not in the main object children list anymore either. They are in the list starting at `obj->io_first_child` and whose size if `obj->io_arity`.
+
+Misc children are not in the main object children list anymore. They are in the list starting at `obj->misc_first_child` and whose size if `obj->misc_arity`.
+
+
+
 ### HWLOC_OBJ_CACHE replaced
 
 Instead of a single HWLOC_OBJ_CACHE, there are now 8 types `HWLOC_OBJ_L1CACHE`, ..., `HWLOC_OBJ_L5CACHE`, `HWLOC_OBJ_L1ICACHE`, ..., `HWLOC_OBJ_L3ICACHE`. Cache object attributes is unchanged.
@@ -35,15 +117,6 @@ Instead of a single HWLOC_OBJ_CACHE, there are now 8 types `HWLOC_OBJ_L1CACHE`, 
 `hwloc_get_cache_type_depth()` is not really needed to disambiguate cache types anymore since new types can be passed to `hwloc_get_type_depth()` without ever getting `HWLOC_TYPE_DEPTH_MULTIPLE` anymore.
 
 `hwloc_obj_type_is_cache()`, `hwloc_obj_type_is_dcache()` and `hwloc_obj_type_is_icache()` may be used to check whether a given type is a cache, data/unified cache or instruction cache.
-
-
-### I/O and Misc children
-
-I/O children are not in the main object children list anymore. They are in the list starting at `obj->io_first_child` and whose size if `obj->io_arity`.
-
-Misc children are not in the main object children list anymore. They are in the list starting at `obj->misc_first_child` and whose size if `obj->misc_arity`.
-
-The *normal* child list only contains *normal* objects (everything else) which means the actual CPU hierarchy of Packages, Cores, Threads, Groups, etc.
 
 
 # Topology configuration changes
