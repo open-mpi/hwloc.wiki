@@ -30,7 +30,7 @@ If using official releases, the library soname ensures you're using the right li
 
 ### Memory children
 
-NUMA nodes are not in the main tree anymore. They are attached under objects as *memory children*. This list starts at `obj->memory_first_child` and whose size if `obj->memory_arity`. Hence there can now exist two local NUMA nodes, for instance on KNL.
+NUMA nodes are not in the main tree anymore. They are attached under objects as *memory children*. This list starts at `obj->memory_first_child` and its size is `obj->memory_arity`. Hence there can now exist two local NUMA nodes, for instance on KNL.
 
 The *normal* list of children (starting at `obj->first_child`, ending at `obj->last_child`, of size `obj->arity`, and available as the array `obj->children`) now only contains CPU-side objects: PUs, Cores, Packages, Caches, Groups, Machine and System. hwloc_get_next_child() may still be used to iterate over all children of all lists.
 
