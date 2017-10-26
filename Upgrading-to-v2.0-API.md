@@ -32,7 +32,7 @@ If using official releases, the library soname ensures you're using the right li
 
 NUMA nodes are not in the main tree anymore. They are attached under objects as *memory children*. This list starts at `obj->memory_first_child` and whose size if `obj->memory_arity`. Hence there can now exist two local NUMA nodes, for instance on KNL.
 
-The *normal* list of children (starting at `obj->first_child`, ending at `obj->last_child`, of size `obj->arity`, and available as the array `obj->children`) now only contains CPU-side objects: PUs, Cores, Packages, Caches, Groups, Machine and System.
+The *normal* list of children (starting at `obj->first_child`, ending at `obj->last_child`, of size `obj->arity`, and available as the array `obj->children`) now only contains CPU-side objects: PUs, Cores, Packages, Caches, Groups, Machine and System. hwloc_get_next_child() may still be used to iterate over all children of all lists.
 
 Hence there is a CPU-hierarchy using normal children, while memory is attached to that hierarchy depending on its affintiy.
 
@@ -108,6 +108,7 @@ I/O children are not in the main object children list anymore either. They are i
 
 Misc children are not in the main object children list anymore. They are in the list starting at `obj->misc_first_child` and whose size if `obj->misc_arity`.
 
+ hwloc_get_next_child() may still be used to iterate over all children of all lists.
 
 
 ### HWLOC_OBJ_CACHE replaced
