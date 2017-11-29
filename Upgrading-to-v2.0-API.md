@@ -127,6 +127,13 @@ Objects do not have allowed_cpuset and allowed_nodeset anymore. They are only av
 As usual, those are only needed when the WHOLE_SYSTEM topology flag is given, which means disallowed objects are kept in the topology. If so, you may find out whether some PUs inside an object is allowed by checking whether hwloc_bitmap_intersects(obj->cpuset, hwloc_topology_get_allowed_cpuset(topology)). Replace cpusets with nodesets for NUMA nodes. To find out which ones, replace intersects() with and() to get the actual intersection.
 
 
+### Object depths are now *signed* int
+
+obj->depth as well as depth given to functions such as hwloc_get_obj_by_depth() or returned by hwloc_topology_get_depth() are now *signed* int.
+
+Other depth such as cache-specific depth attribute are still unsigned.
+
+
 
 # Topology configuration changes
 
