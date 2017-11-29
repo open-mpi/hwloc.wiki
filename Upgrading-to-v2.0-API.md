@@ -120,6 +120,14 @@ Instead of a single HWLOC_OBJ_CACHE, there are now 8 types `HWLOC_OBJ_L1CACHE`, 
 `hwloc_obj_type_is_cache()`, `hwloc_obj_type_is_dcache()` and `hwloc_obj_type_is_icache()` may be used to check whether a given type is a cache, data/unified cache or instruction cache.
 
 
+### allowed_cpuset and allowed_nodeset only in the main topology
+
+Objects do not have allowed_cpuset and allowed_nodeset anymore. They are only available for the entire topology using hwloc_topology_get allowed_cpuset() and hwloc_topology_get_allowed_nodeset().
+
+As usual, those are only needed when the WHOLE_SYSTEM topology flag is given, which means disallowed objects are kept in the topology. If so, you may find out whether some PUs inside an object is allowed by checking whether hwloc_bitmap_intersects(obj->cpuset, hwloc_topology_get_allowed_cpuset(topology)). Replace cpusets with nodesets for NUMA nodes. To find out which ones, replace intersects() with and() to get the actual intersection.
+
+
+
 # Topology configuration changes
 
 ### hwloc_topology_ignore_type(), hwloc_topology_ignore_type_keep_structure() and hwloc_topology_ignore_all_keep_structure() replaced
