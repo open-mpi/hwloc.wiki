@@ -134,6 +134,12 @@ obj->depth as well as depth given to functions such as hwloc_get_obj_by_depth() 
 Other depth such as cache-specific depth attribute are still unsigned.
 
 
+### Memory attributes become NUMANode-specific
+
+Memory attributes such as ```obj->memory.local_memory``` are now only available in NUMANode-specific attributes in ```obj->attr->numanode.local_memory```.
+
+Except ```obj->memory.total_memory``` which is still available in all objects as ```obj->total_memory```.
+
 
 # Topology configuration changes
 
@@ -173,9 +179,9 @@ hwloc_topology_set_io_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
 
 2.0 can load 1.x files, with some caveats:
 * Only NUMA-distances are imported. Other distance matrices are ignored (they were never used by default anyway).
+* KNL MCDRAM (CPU-less NUMA nodes) are not attached as a second local NUMA node ***FIXME***
 
 2.0 can export 1.x-compatible files, with some caveats:
-* Topologies with multiple local NUMA nodes (e.g. KNL in flat/hybrid mode) will loose their non-first NUMA local NUMA nodes (e.g. the KNL MCDRAM NUMA nodes are dropped, only DDR NUMA nodes are exported). **FIXME**
 * Only distances attached to the root object are exported (i.e. distances that cover the entire machine). Other distance matrices are dropped (they were never used by default anyway).
 
 Users are advised to negociate hwloc versions between exporter and importer: If the importer isn't 2.x, the exporter should export to 1.x. Otherwise, things should work by default. See below.
@@ -252,6 +258,10 @@ Now useless since all topologies are NUMA. Use the variant without the _strict s
 
 
 # API removals
+
+### HWLOC_OBJ_SYSTEM removed
+
+The root object is always HWLOC_OBJ_MACHINE
 
 ### HWLOC_MEMBIND_REPLICATE removed
 
