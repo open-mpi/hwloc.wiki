@@ -179,7 +179,6 @@ hwloc_topology_set_io_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_IMPORTANT);
 
 2.0 can load 1.x files, with some caveats:
 * Only NUMA-distances are imported. Other distance matrices are ignored (they were never used by default anyway).
-* KNL MCDRAM (CPU-less NUMA nodes) are not attached as a second local NUMA node ***FIXME***
 
 2.0 can export 1.x-compatible files, with some caveats:
 * Only distances attached to the root object are exported (i.e. distances that cover the entire machine). Other distance matrices are dropped (they were never used by default anyway).
