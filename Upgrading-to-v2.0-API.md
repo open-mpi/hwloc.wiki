@@ -220,9 +220,11 @@ The set of object involved in a distances structure is specified by an array of 
 
 # Misc API changes
 
-### Bitmap functions can return errors (in theory)
+### Bitmap functions (and a couple other functions) can return errors (in theory)
 
 Most bitmap functions may have to reallocate the internal bitmap storage. In v1.x, they would silently crash if realloc failed. In v2.0, they now return an int that can be negative on error. However the preallocated storage is 512 bits, hence realloc will not even be used unless you run hwloc on machines with larger PU or NUMAnode indexes.
+
+hwloc_obj_add_info(), hwloc_cpuset_from_nodeset() and hwloc_nodeset_to_cpuset() also return an int, with would be -1 in case of allocation errors.
 
 ### Several functions moved out of hwloc.h
 
