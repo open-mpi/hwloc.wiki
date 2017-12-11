@@ -57,11 +57,21 @@ master branch to make these versions work.  Once it's all working, commit the
 new version of make_dist_tarball with those version numbers back to
 the master branch.
 
-### API Version
+### API Version, etc.
 
 If the API has changed, increasing HWLOC_API_VERSION in hwloc.h is
 usually a good idea.  This should only be needed for major
 releases. Do it in master before branching.
+
+Also update HWLOC_VERSION in contrib/windows/private_config.h.
+
+If struct hwloc_topology has changed, or #define used inside it,
+or one of its children structures (internal distances, support, bitmap),
+HWLOC_TOPOLOGY_ABI should be bumped too.
+
+If the plugin ABI has changed (include/hwloc/plugins.h),
+bumping HWLOC_COMPONENT_ABI might be necessary too.
+
 
 ### Git
 
