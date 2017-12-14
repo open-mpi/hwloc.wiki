@@ -230,9 +230,7 @@ hwloc_obj_add_info(), hwloc_cpuset_from_nodeset() and hwloc_nodeset_to_cpuset() 
 
 Some functions moved to hwloc/export.h or hwloc/distances.h, but those files are still auto-included by hwloc.h.
 
-### hwloc_obj_type_string() replaced, hwloc_obj_snprintf() removed
-
-`hwloc_type_name()` replaces it.
+### hwloc_obj_snprintf() removed
 
 hwloc_obj_snprintf() removed because long-deprecated by `hwloc_obj_type_snprintf()` and `hwloc_obj_attr_snprintf()`.
 
