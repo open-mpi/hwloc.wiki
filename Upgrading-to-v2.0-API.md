@@ -10,7 +10,7 @@ To detect whether your building against hwloc 2.0.0 or later:
 #endif
 ```
 
-If using official releases, the library soname ensures you're using the right library (6 instead of 5). If using unofficial or nightly tarballs, you may also check the runtime API version:
+If using official releases, the library soname ensures you're using the right library (12 instead of 5). If using unofficial or nightly tarballs, you may also check the runtime API version:
 
 ```.c
 #include <hwloc.h>
