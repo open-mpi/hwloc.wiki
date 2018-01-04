@@ -97,7 +97,7 @@ Machine (4096MB total)
 
 ### NUMA level and depth, and finding NUMA parent/children
 
-NUMA nodes are not in "main" tree of normal objects anymore. Hence, they don't have a meaningful depth anymore. They a fake (negative) depth (```HWLOC_TYPE_DEPTH_NUMANODE```) so that functions manipulating depths still work, and so that we can still iterate over the level of NUMA nodes just like for any other level.
+NUMA nodes are not in "main" tree of normal objects anymore. Hence, they don't have a meaningful depth anymore. They have a virtual (negative) depth (```HWLOC_TYPE_DEPTH_NUMANODE```) so that functions manipulating depths still work, and so that we can still iterate over the level of NUMA nodes just like for any other level.
 
 For instance we can still use ```hwloc_get_type_depth(topology, HWLOC_OBJ_NUMANODE)```, ```hwloc_get_obj_by_type(topology, HWLOC_OBJ_NUMANODE, 4)``` or even ```hwloc_get_next_obj_by_depth(topology, HWLOC_TYPE_DEPTH_NUMANODE, prev)```
 
@@ -105,6 +105,7 @@ However, applications that ever walked up/down to find NUMANode parent/children 
 
 It is still possible to look at a nodeset and then iterate over NUMA nodes whose nodeset is included.
 
+Also the NUMA depth should not be compared with others. Programs comparing NUMA and Package depths (to find out whether Packages contain NUMA or the contrary) will now always assume Packages contain NUMA. If all NUMA nodes are attached to Normal parents at the same depth, that depth may be used instead. It may be retrieved with ```hwloc_get_memory_parents_depth()```. However this function may return ```HWLOC_TYPE_DEPTH_MULTIPLE``` on future platforms with NUMA nodes attached to different levels.
 
 
 ### I/O and Misc children
@@ -114,6 +115,17 @@ I/O children are not in the main object children list anymore either. They are i
 Misc children are not in the main object children list anymore. They are in the list starting at `obj->misc_first_child` and whose size if `obj->misc_arity`.
 
  hwloc_get_next_child() may still be used to iterate over all children of all lists.
+
+
+### Kinds of objects
+
+Given the above, objects may be of 4 kinds:
+* Normal (everything not listed below, including Machine, Package, Core, PU, CPU Caches, etc);
+* Memory (currently only NUMA nodes), attached to parents as Memory children;
+* I/O (Bridges, PCI and OS devices), attached to parents as I/O children;
+* Misc objects, attached to parents as Misc children.
+
+For a given object type, the kind may be found with ```hwloc_obj_type_is_normal()```, ```hwloc_obj_type_is_memory()```, ```hwloc_obj_type_is_normal()```, or comparing with ```HWLOC_OBJ_MISC```.
 
 
 ### HWLOC_OBJ_CACHE replaced
