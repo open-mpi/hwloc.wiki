@@ -1,3 +1,5 @@
+_** This page is being moved to the doxygen documentation inside the repository. Please update hwloc.doxy if changing this file.**_
+
 Here is a list of recommended ways to work-around API changes.
 
 # Detecting the hwloc version
@@ -34,7 +36,7 @@ NUMA nodes are not in the main tree anymore. They are attached under objects as 
 
 The *normal* list of children (starting at `obj->first_child`, ending at `obj->last_child`, of size `obj->arity`, and available as the array `obj->children`) now only contains CPU-side objects: PUs, Cores, Packages, Caches, Groups, Machine and System. hwloc_get_next_child() may still be used to iterate over all children of all lists.
 
-Hence there is a CPU-hierarchy using normal children, while memory is attached to that hierarchy depending on its affintiy.
+Hence there is a CPU-hierarchy using normal children, while memory is attached to that hierarchy depending on its affinity.
 
 For instance:
 * a machine with 2 packages but a single NUMA node is now modeled as a "Machine" object with two "Package" children and one "NUMANode" memory children (displayed first in lstopo below).
@@ -297,7 +299,7 @@ The custom interface is not available anymore. Topologies always start with obje
 
 ### obj->online_cpuset removed
 
-The field has been removed from `hwloc_obj_t`. Offline are simply listed in the complete_cpuset as previously.
+The field has been removed from `hwloc_obj_t`. Offline PUs are simply listed in the complete_cpuset as previously.
 
 ### obj->os_level removed
 
