@@ -1,4 +1,5 @@
-_** This page is being moved to the doxygen documentation inside the repository. Please update hwloc.doxy if changing this file.**_
+# The official upgrade guide will be on the website (starting with 2.0rc2). Please update doc/hwloc.doxy in the source before updating this page.
+
 
 Here is a list of recommended ways to work-around API changes.
 
