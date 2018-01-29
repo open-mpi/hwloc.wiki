@@ -1,6 +1,6 @@
 # This page is obsolete. The official upgrading guide is now in the documentation
-# For 2.0.0rc2, that's http://localhost/hwloc/projects/hwloc/doc/v2.0.0rc2/a00327.php
-# For others, look in "Related Pages" at http://localhost/hwloc/projects/hwloc/doc/v2.0.0rc2/pages.php
+# For 2.0.0rc2, that's https://www.open-mpi.org/hwloc/projects/doc/v2.0.0rc2/a00327.php
+# For others, look in "Related Pages" at https://www.open-mpi.org/projects/hwloc/doc/v2.0.0rc2/pages.php
 # 
 
 
