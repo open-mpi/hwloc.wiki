@@ -1,4 +1,10 @@
-# The official upgrade guide will be on the website (starting with 2.0rc2). Please update doc/hwloc.doxy in the source before updating this page.
+# This page is obsolete. The official upgrading guide is now in the documentation
+# For 2.0.0rc2, that's http://localhost/hwloc/projects/hwloc/doc/v2.0.0rc2/a00327.php
+# For others, look in "Related Pages" at http://localhost/hwloc/projects/hwloc/doc/v2.0.0rc2/pages.php
+# 
+
+
+
 
 
 Here is a list of recommended ways to work-around API changes.
