@@ -1,6 +1,12 @@
-# AMD 24-core EPYC
+# invalid L3 cpuset on AMD 24-core EPYC
 
-* L3 (cpuset 0x60000060) intersects with NUMANode (P#0 cpuset 0x3f00003f nodeset 0x00000001) without inclusion!
+```
+****************************************************************************            
+* hwloc 1.11.8 has encountered what looks like an error from the operating system.                                                            
+*                                                                                                                                             
+* L3 (cpuset 0x60000060) intersects with NUMANode (P#0 cpuset 0x3f00003f nodeset 0x00000001) without inclusion!                                                                 
+* Error occurred in topology.c line 1088
+```
 
 Fixed in 4.14 in commit
 ```
