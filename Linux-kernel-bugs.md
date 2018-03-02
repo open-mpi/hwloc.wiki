@@ -1,6 +1,7 @@
 The following hwloc error messages are caused by the Linux kernel reporting invalid topology information. Recent errors are listed first.
 
 
+
 # Invalid L3 cpuset on 24-core AMD EPYC processor
 
 ```
@@ -21,7 +22,8 @@ Date:   Mon Jul 31 10:51:59 2017 +0200
 ```
 
 
-# split Packages on Intel Xeon E5 v3/v4 with Cluster-on-Die enabled
+
+# Packages Cut in Halves on Intel Xeon E5 v3/v4 with Cluster-on-Die
 
 Each dual-NUMA package is reported as two single-NUMA packages.
 
@@ -35,6 +37,7 @@ Date:   Thu Sep 18 12:33:34 2014 -0700
 ```
 
 
+
 # Invalid L3 cpuset on AMD 12-core Opteron 6200/6300 (Bulldozer and Piledriver)
 
 ```
@@ -44,7 +47,8 @@ Date:   Thu Sep 18 12:33:34 2014 -0700
 * object (L3 cpuset 0x000003f0) intersection without inclusion!
 ```
 
-**The fix was NEVER pushed to Linux. Use hwloc 1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.**
+**The fix was NEVER pushed to Linux. Use hwloc >=1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.**
+
 
 
 # invalid NUMA cpuset on AMD Opteron 6200/6300 (Bulldozer and Piledriver)
@@ -55,4 +59,4 @@ Date:   Thu Sep 18 12:33:34 2014 -0700
 0x0000ff00,0xff000000) without inclusion!
 ```
 
-**This is not a kernel bug but rather a BIOS reporting invalid SRAT information, that Linux exposes as is. Upgrading the BIOS is the only chance to get a proper fix. Or try hwloc 1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.**
+**This is likely not a kernel bug but rather a BIOS reporting invalid SRAT information. Upgrading the BIOS is the only chance to get a proper fix. Otherwise try hwloc >=1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.**
