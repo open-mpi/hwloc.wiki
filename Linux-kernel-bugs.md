@@ -8,7 +8,7 @@
 * Error occurred in topology.c line 1088
 ```
 
-* Fixed in 4.14 in commit
+**Fixed in 4.14 in commit**
 ```
 commit 2b83809a5e6d619a780876fcaf68cdc42b50d28c
 Author: Suravee Suthikulpanit <suravee.suthikulpanit@amd.com>
@@ -26,14 +26,14 @@ Date:   Mon Jul 31 10:51:59 2017 +0200
     each CPU to derive the L3 shared_cpu_map.
 ```
 
-* Backported in upstream 4.13.16.
+**Backported in upstream 4.13.16.**
 
 
 # split Packages on Intel Xeon E5 v3/v4 with Cluster-on-Die enabled
 
 Each dual-NUMA package is reported as two single-NUMA package.
 
-* Fixed in 3.18 in commit
+**Fixed in 3.18** in commit
 ```
 commit cebf15eb09a2fd2fa73ee4faa9c4d2f813cf0f09
 Author: Dave Hansen <dave.hansen@linux.intel.com>
@@ -52,4 +52,4 @@ Date:   Thu Sep 18 12:33:34 2014 -0700
 * object (L3 cpuset 0x000003f0) intersection without inclusion!
 ```
 
-* The fix was NEVER pushed to Linux. Use hwloc 1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.
+**The fix was NEVER pushed to Linux. Use hwloc 1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.**
