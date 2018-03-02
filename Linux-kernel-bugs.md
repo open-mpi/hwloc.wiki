@@ -53,3 +53,14 @@ Date:   Thu Sep 18 12:33:34 2014 -0700
 ```
 
 **The fix was NEVER pushed to Linux. Use hwloc 1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.**
+
+
+# invalid NUMA cpuset on AMD Opteron 6200/6300 (Bulldozer and Piledriver)
+
+```
+****************************************************************************
+* Socket (P#2 cpuset 0x0000ffff,0x0) intersects with NUMANode (P#3 cpuset 
+0x0000ff00,0xff000000) without inclusion!
+```
+
+**This is not a kernel bug but rather a BIOS reporting invalid SRAT information, that Linux exposes as is. Upgrading the BIOS is the only chance to get a proper fix. Or try hwloc 1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.**
