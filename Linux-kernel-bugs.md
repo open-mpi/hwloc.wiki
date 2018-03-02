@@ -20,5 +20,4 @@ Date:   Mon Jul 31 10:51:59 2017 +0200
     each CPU to derive the L3 shared_cpu_map.
 ```
 
-Backported in TODO
-
+Backported in upstream 4.13.16.
