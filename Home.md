@@ -11,7 +11,7 @@ Developer Information
 The hwloc Git repository can be found here:
 https://github.com/open-mpi/hwloc
 
- * [[List of known Linux kernel bugs and when they were fixed|Linux-kernel-bugs]]
+ * [[List of known topology bugs in the Linux kernel and when they were fixed|Linux-kernel-bugs]]
  * [[How to make Git commit messages affect Github issues|GithubCommitMessages]]
  * [[How to make a new release or a new release series|MakingANewRelease]]
  * [[How to build (fully-)statically|StaticBuild]]
