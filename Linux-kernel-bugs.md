@@ -8,8 +8,8 @@ The following hwloc error messages are caused by the Linux kernel reporting inva
 ****************************************************************************            
 * hwloc 1.11.8 has encountered what looks like an error from the operating system.                                                            
 *                                                                                                                                             
-* L3 (cpuset 0x60000060) intersects with NUMANode (P#0 cpuset 0x3f00003f nodeset 0x00000001) without inclusion!                                                                 
-* Error occurred in topology.c line 1088
+* L3 (cpuset 0x60000060) intersects with NUMANode (P#0 cpuset 0x3f00003f
+nodeset 0x00000001) without inclusion!                                                                 
 ```
 
 **Fixed in Linux 4.14** in this commit (and **backported in 4.13.16**):
@@ -55,7 +55,9 @@ Date:   Thu Sep 18 12:33:34 2014 -0700
 
 ```
 ****************************************************************************
-* Socket (P#2 cpuset 0x0000ffff,0x0) intersects with NUMANode (P#3 cpuset 
+* Hwloc has encountered what looks like an error from the operating system.
+*
+* Socket (P#2 cpuset 0x0000ffff,0x0) intersects with NUMANode (P#3 cpuset
 0x0000ff00,0xff000000) without inclusion!
 ```
 
