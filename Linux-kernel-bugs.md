@@ -27,3 +27,17 @@ Date:   Mon Jul 31 10:51:59 2017 +0200
 ```
 
 Backported in upstream 4.13.16.
+
+
+# split Packages on Intel Xeon E5 v3/v4 with Cluster-on-Die enabled
+
+Each dual-NUMA package is reported as two single-NUMA package.
+
+Fixed in 3.18 in commit
+```
+commit cebf15eb09a2fd2fa73ee4faa9c4d2f813cf0f09
+Author: Dave Hansen <dave.hansen@linux.intel.com>
+Date:   Thu Sep 18 12:33:34 2014 -0700
+
+    x86, sched: Add new topology for multi-NUMA-node CPUs
+```
