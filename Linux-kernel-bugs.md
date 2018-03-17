@@ -51,7 +51,7 @@ Date:   Thu Sep 18 12:33:34 2014 -0700
 
 
 
-# invalid NUMA cpuset on AMD Opteron 6200/6300 (Bulldozer and Piledriver)
+# Invalid NUMA cpuset on AMD Opteron 6200/6300 (Bulldozer and Piledriver)
 
 ```
 ****************************************************************************
