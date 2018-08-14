@@ -219,27 +219,13 @@ https://github.com/open-mpi/ompi-www/.
    1. Cd into the new vA.B tree.
    1. Edit the version.inc file and change all instances of `vA_(B-1)`
       to `vA_B` and all instances of `vA.(B-1)` to `vA.B`.
-   1. Edit index.php.
-      1. Do the same version substitution that you did for version.inc.
-      1. Comment out the line defining the $t_stable and $t_older.
-         Commenting out these lines will prevent showing the grid of
-         the stable release and older releases.  It is *not* necessary
-         to comment out any of the other PHP code.
-   1. Make a `downloads` subdirectory and cd into it.
-      1. If you recursively copied from a prior release version,
-         remove all the release files (tarballs, SRPMs, etc.) from the
-         downloads directory.
-      1. Place your vA.B release (or prerelease)
-         tarballs/SRPMs/whatever into this `downloads` directory.
-      1. Make a file named `latest_snapshot.txt` and put in **just the
-         version number** of the tarballs you just put there.  For
-         example, if you have a vA.Brc1 tarball, put "A.Brc1" in the
-         `latest_snapshot.txt` file.
-      1. Generate MD5 and SHA1 sums on your tarballs:
-         * csh syntax: `sha1sum hwloc-* >! sha1sums.txt; md5sum
-           hwloc-* >! md5sums.txt`
-         * sh syntax:  `sha1sum hwloc-* > sha1sums.txt; md5sum hwloc-*
-           > md5sums.txt`
+   1. Update the $release variable with the new release.
+   1. Check index.php for things to update too.
+   1. Make a `downloads` subdirectory and copy latest_snapshots.txt from another release, and update it.
+   1. Use the ompi-script clone to run something like
+```
+dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --date 2018/03/26 --files ~/hwloc-*1.11.10*
+```
    1. If all that worked, you should be able to surf to your tree in
       `software/hwloc/vA.B/` and see your release tarballs listed.
       * Double check that the download links work
@@ -373,47 +359,11 @@ There are several steps to updating the web site.
 
 1. Get a clone of the Open MPI web site.  See instructions about how
    to do this, above.
-1. Place the tarballs in `software/hwloc/vVERSION/downloads/` and Git
-   add them (don't bother committing yet; there's a bunch more Git
-   changes coming).
-1. Get a Windows build of the same tarball; place it in the same
-   directory and Git add it.
-   * Samuel has made all of the Windows builds; I'm not sure of the
-     process he follows to make them.
-1. Re-generate the `md5sums.txt` and `sha1sums.txt`:
-   * `md5sum hwloc-* >! md5sums.txt`
-   * `sha1sum hwloc-* >! sha1sums.txt`
-1. Edit `latest-snapshot.txt` to reflect the latest release number
-   (e.g., "1.0.3rc3", or "1.0.4", or whatever version number is
-   relevant).
-1. Edit `software/hwloc/vVERSION/index.php`:
-   * If this is a pre-release (**this step is unnecessary in v1.3 and
-     beyond**; the PHP has been made smarter to just see if
-     last_snapshot.txt contains strings like "rc", and will
-     automatically show the pre-release if so):
-      * Ensure `$t_prerelease` is uncommented in
-        `software/hwloc/downloads/vVERSION/index.php`.
-      * That should be sufficient for the PHP to read the
-        `latest-snapshot.txt` file, see that it's a pre-release, and
-        add the appropriate pre-release box / download links on the
-        web page.
-   * If this is not a pre-release:
-     * Edit `software/hwloc/vVERSION/version.inc`.  Set the
-       `$ver_vX_Y` variable to the version.  E.g., "1.0" or "1.1.3",
-       or whatever is relevant.
-     * Git remove all pre-release tarballs and zip files.  **We do not
-       continue hosting pre-release versions after a final release is
-       made.**
-     * Edit `software/hwloc/download/vVERSION/index.php`:
-       * Comment out `$t_prerelease`. This is sufficient to remove the
-         "pre-release" box / download links from the web page.
-       * If this is the *first* production release of the series:
-         * Ensure `$t_stable` is uncommented.
-         * Ensure `$t_older` is commented out.
-       * If this is *not* the first production release of the series:
-         * Ensure `$t_older` is uncommented.
-         * Expand the array of version numbers in `$t_older` to
-           include all old version numbers.
+1. Update `software/hwloc/vVERSION/version.inc`
+1. Use the ompi-script clone to run something like
+```
+dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --date 2018/03/26 --files ~/hwloc-*1.11.10*
+```
 
 #### Post Doxygen Documentation
 
