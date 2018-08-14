@@ -265,15 +265,11 @@ dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --
       docs *exactly match* the release tarballs.
    1. Run `doxygen www.open-mpi.org.cfg`.  This will generate a
       directory named `www.open-mpi.org`.
-   1. Run `make www-doc-sed` to remove the spurious qualifiers
-      (inline, unused, etc.) from the generated html files.
    1. Copy the entire contents of the `www.open-mpi.org/html`
       directory to `projects/hwloc/doc/vA.B<greek>`.
    1. Also copy the `www.open-mpi.org.inc` files from the expanded
       tarball's `doc` directory to `projects/hwloc/doc/vA.B<greek>`.
-   1. Edit the `projects/hwloc/doc/index.php` file.  Find the
-      definition of the `$snapv_dir` and change it to be the directory of
-      your hwloc software directory (e.g., "vA.B", or "v1.1").
+   1. Edit the `projects/hwloc/doc/index.php` file to update the arrays of docs to be displayed.
       * Browse to `projects/hwloc/doc/` and ensure that your
         prerelease PDF and HTML links show up and work properly.
       * Browse to `projects/hwloc/doc/vA.B/` and ensure that the HTML
