@@ -222,7 +222,7 @@ https://github.com/open-mpi/ompi-www/.
    1. Update the $release variable with the new release.
    1. Check index.php for things to update too.
    1. Make a `downloads` subdirectory and copy latest_snapshots.txt from another release, and update it.
-   1. Use the ompi-script clone to run something like
+   1. Use the ompi-script clone to run something like this on aws.open-mpi.org:
 ```
 dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --date 2018/03/26 --files ~/hwloc-*1.11.10*
 ```
@@ -356,7 +356,7 @@ There are several steps to updating the web site.
 1. Get a clone of the Open MPI web site.  See instructions about how
    to do this, above.
 1. Update `software/hwloc/vVERSION/version.inc`
-1. Use the ompi-script clone to run something like
+1. Use the ompi-script clone to run something like this on aws.open-mpi.org:
 ```
 dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --date 2018/03/26 --files ~/hwloc-*1.11.10*
 ```
