@@ -20,8 +20,8 @@ Announces
 We usually announce the release to the following mailing lists:
 
 * hwloc-announce@open-mpi.org
-* linux-kernel@vger.kernel.org
-* users@lists.grid5000.fr
+* linux-kernel@vger.kernel.org for major releases
+* users@lists.grid5000.fr for major releases
 
 Make a New Hwloc Release Series
 -------------------------------
@@ -29,15 +29,7 @@ Make a New Hwloc Release Series
 This is the case where you need to make a release for version A.B.C
 where C==0 -- the release is probably a pre-release of some kind
 (e.g., an alpha, beta, or rc tarball).  None of the infrastructure yet
-exists to make this new series.  There are several systems that are
-affected:
-
-1. Build system
-1. Git
-1. Nightly / official tarball build server
-1. Web site
-
-Let's go over each of these *in order.*
+exists to make this new series.
 
 ### Build System
 
@@ -63,7 +55,7 @@ If the API has changed, increasing HWLOC_API_VERSION in hwloc.h is
 usually a good idea.  This should only be needed for major
 releases. Do it in master before branching.
 
-Also update HWLOC_VERSION in contrib/windows/private_config.h.
+Also update HWLOC_VERSION* in contrib/windows/hwloc_config.h.
 
 If struct hwloc_topology has changed, or #define used inside it,
 or one of its children structures (internal distances, support, bitmap),
@@ -109,98 +101,24 @@ $ git push origin hwloc-A.B-branch
 $ git push origin master
 ```
 
-### Build Server
+### Nightly Builds
 
-Hwloc's build server is: mtt.open-mpi.org.  The user that is used to
-create nightly tarballs is "mpiteam".  Contact Jeff Squyres or the IU
-representative if you need to get the password (this password is
-pretty tightly controlled; you'll need a very good reason to have it).
+Hwloc's build server is on AWS.
 
-> **NOTE:** Be warned that this account is also used to build all Open
-> MPI projects and subprojects.  Much of the infrastructure used for
-> hwloc is also used by Open MPI.  So please share nicely.
+1. Add the vA.B to the list of hwloc branch to be built in the ompi-scripts repository.
 
-Here's what to setup:
+1. Tell Brian Barrett which autotools you need for that branch.
 
-1. Login as mpiteam on mtt.open-mpi.org via ssh.
-1. Edit the file `$HOME/scripts/hwloc-nightly-tarball.sh`.  Around
-   line 23 is a list of the Git branches to build nightly tarballs for
-   (it also specifies the order in which these tarballs are built).
-   Add the basedir of your new release series (e.g.,
-   `/branches/vA.B`).
-1. Check to see if an environment modulefile exists of the specific
-   tuple of Autotools that this hwloc series requires.
-   1. Look in $HOME/modules/autotools for a modulefile named
-      `<ac_version>-<am_version>-<lt_version>-<m4_version>`
-   1. If it does not exist:
-      1. Go to `$HOME/local`.
-      1. Download the relevant Autotools tarballs from
-         ftp://ftp.gnu.org/gnu/ that are not already there.
-      1. Make the directory
-         `$HOME/local/autotools-<ac_version>-<am_version>-<lt_version>-<m4_version>`.
-      1. Copy the script `build.sh` from one of the other
-         `autotools-<ac_version>-<am_version>-<lt_version>-<m4_version>`
-         directories into your new
-         `autotools-<ac_version>-<am_version>-<lt_version>-<m4_version>`
-         directory.
-      1. Edit your new `build.sh` to have the relevant version numbers
-         at the very top.
-      1. Run your new
-         `autotools-<ac_version>-<am_version>-<lt_version>-<m4_version>/build.sh`
-         script (from within that directory).
-      1. This script will expand the tarballs, build them, and install
-         them, and create a modulefile.
-   1. At this point, the modulefile for your autotools tuple must
-      exist.
-   1. Sym link that modulefile to `hwloc-vA.B` in the
-      `$HOME/modules/autotools` directory (such that you can "module use
-      $HOME/modules; module load autotools/hwloc-vA.B" to get the Right
-      autotools tuple.
-1. Run the `$HOME/scripts/hwloc-nightly-tarball.sh` script manually
-   (it may take several minutes; there will be no stdout because this
-   script is normally run via cron).
-1. If all goes well, you'll eventually get a mail sent to the
-   hwloc-devel list saying that a snapshot tarball was created for your
-   new release series.
+#### Post the Tarballs
 
-> **NOTE:** Running the `hwloc-nightly-tarball.sh` will copy the
-> nightly tarball to the live web site tree.  The nightly tarballs are
-> not committed to the web site git repository (because they change
-> too fast), but they are placed in the live tree itself at the
-> location `/l/osl/www/www.open-mpi.org/software/hwloc/nightly/vA.B/`.
-> If the directory for your new series does not exist, **the script
-> will create it.** This will create a problem if you have not already
-> created the `software/hwloc/nightly/vA.B/` directory in hwloc's web
-> tree Git repo, because when you do, running `git pull` on the live
-> web tree will run into a conflict: Git will not create a directory
-> that already exists.  As such, if you run `hwloc-nightly-tarball.sh`
-> before you update the live web tree with an Git-controlled
-> `software/hwloc/nightly/vA.B/` directory, you should remove the
-> script-created directory, create the directory in Git, run `git
-> pull` on the live web tree (or let cron do it) and *then* run the
-> `hwloc-nightly-tarball.sh` script.
+1. Copy the tarballs to aws.open-mpi.org
 
-Also remember that the `hwloc-nightly-tarball.sh` script is run
-nightly via mpiteam's cron on mtt.open-mpi.org.  So you might want to
-setup the script for your new release series on the same day that you
-update the web site.  Otherwise, the script will run that night,
-create the directory, and then you'll have the Git directory conflict
-whenever you finally get to updating the web site.
-
-The script should create a new tarball every night whenever necessary
-(i.e., there have been Git commits in the relevant Git branch since
-the last snapshot tarball was made).  As such, if you run the
-`hwloc-nightly-tarball.sh` script twice in a row, it is likely that
-nothing will happen the second time (because there will have been no
-new Git commits and therefore no need to make a new tarball).
+1. Log there, update your clone of ompi-scripts, and run something like:
+```
+~/ompi-scripts/dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --date 2018/03/26 --files ~/hwloc-*1.11.10*
+```
 
 ### Web Site
-
-The web site requires several additions for a new release series.
-
-You usually do not do this step until you have some kind of tarball to
-release for the new release series (e.g., an "rc" tarball, or some
-other prerelease tarball).
 
 First, get a clone of the Open MPI web site (because the hwloc tree
 is part of that web site) from
@@ -209,23 +127,14 @@ https://github.com/open-mpi/ompi-www/.
 > **NOTE** it is a very large tree.  As of August 2014, a Git clone of
 > this tree takes about 4.3GB of disk space.
 
-#### Post the Tarballs
-
 1. Go into the `software/hwloc` tree.
-   1. Copy the prior release series tree into a new tree: `cp
-      vA.(B-1) vA.B` (e.g., `cp v1.0 v1.1`).  Don't bother copying the
-      directory recursively (i.e., with the `-r` flag).  If you do,
-      you'll just need to remove a bunch of stuff in the new vA.B tree.
+   1. Copy the prior release series tree into a new tree: `cp -a
+      vA.(B-1) vA.B` (e.g., `cp v1.0 v1.1`). 
    1. Cd into the new vA.B tree.
    1. Edit the version.inc file and change all instances of `vA_(B-1)`
       to `vA_B` and all instances of `vA.(B-1)` to `vA.B`.
-   1. Update the $release variable with the new release.
-   1. Check index.php for things to update too.
-   1. Make a `downloads` subdirectory and copy latest_snapshots.txt from another release, and update it.
-   1. Use the ompi-script clone to run something like this on aws.open-mpi.org:
-```
-dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --date 2018/03/26 --files ~/hwloc-*1.11.10*
-```
+   1. Update the $releases or $prereleases variable with the new release.
+   1. Check index.php in case you need to update anything there.
    1. If all that worked, you should be able to surf to your tree in
       `software/hwloc/vA.B/` and see your release tarballs listed.
       * Double check that the download links work
@@ -255,10 +164,6 @@ dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --
       the `doc` directory.
    1. **IMPORTANT:** Ensure to have a recent version of Doxygen before
       continuing.
-      * I know that version 1.3.9.1 (i.e., what is on mtt.open-mpi.org)
-        is too old.
-      * Doxyen version 1.7.1 (on my Mac via ports) is new enough.
-      * I don't know the minimum version that is necessary.
    1. **IMPORTANT:** You *must* do this from your expanded and
       configured tarball.  Do **NOT** generate the doxygen docs from a
       Git checkout.  The idea here is the GUARANTEE that the generated
@@ -267,7 +172,7 @@ dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --
       directory named `www.open-mpi.org`.
    1. Copy the entire contents of the `www.open-mpi.org/html`
       directory to `projects/hwloc/doc/vA.B<greek>`.
-   1. Also copy the `www.open-mpi.org.inc` files from the expanded
+   1. Also copy the `www.open-mpi.org*inc` files from the expanded
       tarball's `doc` directory to `projects/hwloc/doc/vA.B<greek>`.
    1. Edit the `projects/hwloc/doc/index.php` file to update the arrays of docs to be displayed.
       * Browse to `projects/hwloc/doc/` and ensure that your
@@ -292,13 +197,7 @@ dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --
  1. Then Git commit and push to Github when you're sure that
     everything is correct.
  1. **REMEMBER:**
-    * Several sites around the world mirror the entire Open MPI site
-      and synchronize via Git.  We have no control over when then run
-      `git pull` to update their mirror.
-    * Hence, as soon as you commit, some mirror somewhere may run `git
-      pull` immediately and see your new changes.  So treat git pushing
-      as "make it immediately live on the web site".
-    * The main Open MPI web site runs `git pull` every hour or so.  So
+      The main Open MPI web site runs `git pull` every hour or so.  So
       even if your changes aren't immediately visible on the main site,
       check back in an hour.
 
@@ -312,6 +211,12 @@ need to make a new point release (potentially even the first formal
 release of the series, version A.B.C, where C==0, because the release
 series was created with a pre-release such as an alpha, beta, or rc
 tarball).
+
+### Misc
+
+Check whether HWLOC_API_VERSION must be updated.
+
+Update HWLOC_VERSION* in contrib/windows/hwloc_config.h
 
 ### Make the Tarballs
 
@@ -334,9 +239,6 @@ tarball).
    locally-modified files.
 1. From the top-level source directory, run
    `contrib/dist/make_dist_tarball`.
-   * The process take anywhere from 10 to 30 minutes, depending on
-     your machine.
-   * You will need to have a recent version of doxygen installed.
 
 If the process succeeds, you'll have 4 tarballs:
  * tar.gz and tar.bz2 for the pre-release/greek version.
@@ -347,19 +249,7 @@ The rationale is that you can test the greek tarballs, and if they're
 good, you have the final tarballs ready to ship.  They're guaranteed
 to be exactly the same because they were all made at the same time.
 
-### Web Site
-
-There are several steps to updating the web site.
-
-#### Post the Tarballs
-
-1. Get a clone of the Open MPI web site.  See instructions about how
-   to do this, above.
-1. Update `software/hwloc/vVERSION/version.inc`
-1. Use the ompi-script clone to run something like this on aws.open-mpi.org:
-```
-dist/upload-release-to-s3.py --project hwloc --branch v1.11 --version 1.11.10 --date 2018/03/26 --files ~/hwloc-*1.11.10*
-```
+#### Post the Tarballs (see above)
 
 #### Post Doxygen Documentation
 
@@ -397,13 +287,13 @@ to Github.
 
 ### Git
 
-If this was a production release, then the release needs to be tagged
-in Git and the VERSION file needs to be updated.
+Tag the new release (some people also want tags for prereleases).
 
 For example:
 
 ```sh
 $ git tag -a hwloc-A.B.C
+$ git push origin hwloc-A.B.C
 ```
 
 where "A.B.C" is obviously the numbers that are relevant for your new
