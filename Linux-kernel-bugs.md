@@ -47,7 +47,9 @@ Date:   Thu Sep 18 12:33:34 2014 -0700
 * object (L3 cpuset 0x000003f0) intersection without inclusion!
 ```
 
-**The fix was NEVER pushed to Linux. Use hwloc >=1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.**
+**The fix was NEVER pushed to Linux**.
+
+Use hwloc >=1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.
 
 
 
@@ -61,4 +63,6 @@ Date:   Thu Sep 18 12:33:34 2014 -0700
 0x0000ff00,0xff000000) without inclusion!
 ```
 
-**This is likely not a kernel bug but rather a BIOS reporting invalid SRAT information. Upgrading the BIOS is the only chance to get a proper fix. Otherwise try hwloc >=1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.**
+**This is likely not a kernel bug but rather a BIOS reporting invalid SRAT information**.
+
+Upgrading the BIOS is the only chance to get a proper fix. Otherwise try hwloc >=1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.
