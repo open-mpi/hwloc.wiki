@@ -27,7 +27,7 @@ Date:   Mon Jul 31 10:51:59 2017 +0200
 
 Each dual-NUMA package is reported as two single-NUMA packages.
 
-**Fixed in 3.18** in this commit:
+**Fixed in Linux 3.18** in this commit:
 ```
 commit cebf15eb09a2fd2fa73ee4faa9c4d2f813cf0f09
 Author: Dave Hansen <dave.hansen@linux.intel.com>
