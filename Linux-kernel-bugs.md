@@ -38,6 +38,27 @@ Date:   Thu Sep 18 12:33:34 2014 -0700
 
 
 
+# Invalid PCI locality on Intel Xeon E5 v3/v4 with Cluster-on-Die
+
+```
+****************************************************************************
+* hwloc 1.11.2 has encountered an incorrect PCI locality information.
+* PCI bus 0000:80 is supposedly close to 2nd NUMA node of 1st package,
+* however hwloc believes this is impossible on this architecture.
+* Therefore the PCI bus will be moved to 1st NUMA node of 2nd package.
+*
+* If you feel this fixup is wrong, disable it by setting in your environment
+* HWLOC_PCI_0000_80_LOCALCPUS= (empty value), and report the problem
+* to the hwloc's user mailing list together with the XML output of lstopo.
+*
+* You may silence this message by setting HWLOC_HIDE_ERRORS=1 in your environment.
+```
+
+This problem may look similar to the previous one but it's actually very different.
+This is actually a BIOS bug, nothing to fix in the kernel.
+hwloc detects the issue and fixes it automagically.
+
+
 # Invalid L3 cpuset on AMD 12-core Opteron 6200/6300 (Bulldozer and Piledriver)
 
 ```
