@@ -7,7 +7,7 @@ A dedicated API ([1] for hwloc 2.3) is being designed to ease the selection of a
 
 For now (hwloc 2.1-2.2), here's how applications may find out if a given NUMA node is DDR, MCDRAM or NVDIMMs:
 
-## KNL in flat mode (or hybrid).
+## KNL in flat mode (or hybrid)
 
 There are DDR NUMA nodes and MCDRAM NUMA nodes. MCDRAM NUMA nodes have a "MCDRAM" subtype.
 ```
@@ -17,7 +17,7 @@ There are DDR NUMA nodes and MCDRAM NUMA nodes. MCDRAM NUMA nodes have a "MCDRAM
 In practice, they are also the second NUMA node attached to each location.
 
 * In alltoall or quadrant mode, there are 2 NUMA nodes total, both attached to the entire machine. The first one is DDR, the second one is MCDRAM.
-* In SNC-4 mode, there 8 nodes total, 2 per SNC group, with DDR first and MCDRAM second
+* In SNC-4 mode, there 8 nodes total, 2 per SNC group, with DDR first and MCDRAM second.
 
 ## NVIDIA GPUs
 
