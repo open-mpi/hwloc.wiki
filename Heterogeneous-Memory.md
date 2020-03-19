@@ -25,7 +25,7 @@ In practice, they are also the second NUMA node attached to each location.
 
 GPU NUMA nodes are physicalled numbered down from 255 (250 to 255 if you have 6 GPUs). **hwloc hides these NUMA nodes by default** to avoid allocating there by mistake (especially to avoid interleaving policies to allocate on both DDR and GPU memories).
 
-They may be unignored by setting HWLOC_KEEP_NVIDIA_GPU_NUMA_NODES=1 in the environment. Once unignored, they are attached to their local CPU package, right after the local DDR. Thet have a "GPUMemory" subtype.
+They may be unignored by setting HWLOC_KEEP_NVIDIA_GPU_NUMA_NODES=1 in the environment. Once unignored, they are attached to their local CPU package, right after the local DDR. They have a "GPUMemory" subtype.
 ```
    if (!strcmp(obj->subtype, "GPUMemory"))
      /* this is a GPU memory node */
