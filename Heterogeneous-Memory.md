@@ -33,7 +33,9 @@ They may be unignored by setting HWLOC_KEEP_NVIDIA_GPU_NUMA_NODES=1 in the envir
 
 ## Optane DCPMM
 
-The problem only occurs when they are configured in AppDirect mode and then exposed as "volatile" memory through the kmem dax driver (daxctl reconfigure in "system-ram" mode). These nodes have a "DAXDevice" info attribute.
+This paragraph is for when NVDOMMs are configured in AppDirect mode and then exposed as "volatile" memory through the kmem dax driver (daxctl reconfigure in "system-ram" mode). See the next section for other configuration modes.
+
+NVDIMM NUMA nodes have a "DAXDevice" info attribute:
 ```
    if (hwloc_obj_get_info_by_name(obj, "DAXDevice") != NULL)
      /* this is non-volatile memory exposed as normal "volatile" memory */
