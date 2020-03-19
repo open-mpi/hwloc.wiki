@@ -47,4 +47,4 @@ userspace. That's what hwloc 2.3 will use in the aforementioned API.
 
 ## Don't be confused with NVDIMMs used as storage
 
-Optane DCPMM may be used as volatile memory (see above) but also as different kinds of storage. Only the volatile case above makes them appear as NUMA node where you may allocate "normal" memory buffers. Other kinds are totally different, they are storage that is either managed manually ("dax0.0", i.e. a single large file) or through a filesystem ("pmem0", i.e. a block device). Those devices are not exposed as NUMA node but as hwloc Block OS devices (possibly with a NVDIMM subtype).
+Optane DCPMM may be used as volatile memory (see above) but also as different kinds of storage. Only the volatile case above makes them appear as NUMA nodes where you may allocate "normal" memory buffers. Other kinds are totally different, they are storage that is either managed manually ("dax0.0", i.e. a single large file) or through a filesystem ("pmem0", i.e. a block device). Those devices are not exposed as NUMA nodes but as hwloc Block OS devices (possibly with a NVDIMM subtype).
