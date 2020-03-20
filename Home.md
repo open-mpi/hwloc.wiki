@@ -12,7 +12,7 @@ for more general / user-level information.
 
 User Information
 ================
- * [[List of known topology bugs in the Linux kernel and when they were fixed|Linux-kernel-bugs]]
+ * [[List of known topology bugs in the Linux kernel or BIOS (and when they were fixed)|Linux-kernel-bugs]]
  * [[How heterogeneours memory is exposed by hwloc up to v2.2|Heterogeneous memory]]
  * [[How to build (fully-)statically|StaticBuild]]
 
