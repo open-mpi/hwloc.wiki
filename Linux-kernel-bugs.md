@@ -87,3 +87,18 @@ Use hwloc >=1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work arou
 **This is likely not a kernel bug but rather a BIOS reporting invalid SRAT information**.
 
 Upgrading the BIOS is the only chance to get a proper fix. Otherwise try hwloc >=1.11.2 and set HWLOC_COMPONENTS=x86 in your environment to work around the issue.
+
+# L1 not shared between hyperthreads on early Pentium 4 SMT
+
+L1 appears private to each PU instead of being shared per core.
+
+**Fixed in Linux 3.16** in this commit:
+```
+commit 2a2261553dd1472ca574acadbd93e12f44c4e6d5
+Author: Peter Zijlstra <peterz@infradead.org>
+Date:   Tue Jul 22 15:35:14 2014 +0200
+
+    x86, cpu: Fix cache topology for early P4-SMT
+```
+
+**Not fixed in the hwloc x86 backend** (because we don't have hardware for testing).
