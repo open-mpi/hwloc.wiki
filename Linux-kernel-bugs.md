@@ -1,6 +1,24 @@
 The following hwloc error messages are caused by the Linux kernel reporting invalid topology information. Recent errors are listed first.
 
 
+# L3 shared by the entire Package on Intel Skylake in SubNUMA Cluster mode
+
+The L3 is shared by the entire package instead of being shared by a NUMA node only (half a package).
+
+**This is not a bug** but rather imprecise info.
+* The L3 is shared by the entire package when the cores access memory attached to another package (topology is correct there).
+* But the L3 is only shared by half the cores when accessing the local NUMA nodes of the package (it uses the L3 in front of the target NUMA node).
+
+Intel decided to keep the exposed topology as is even if the info is incorrect in some cases. Details available in this Linux commit (which fixes some scheduler things but doesn't change the exposed topology):
+```
+commit 1340ccfa9a9afefdbab90d7935d4ed19817e37c2
+Author: Alison Schofield <alison.schofield@intel.com>
+Date:   Fri Apr 6 17:21:30 2018 -0700
+
+    x86,sched: Allow topologies where NUMA nodes share an LLC
+```
+
+
 
 # Invalid L3 cpuset on 24-core AMD EPYC processor
 
