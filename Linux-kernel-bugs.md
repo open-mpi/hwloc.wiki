@@ -20,6 +20,30 @@ Date:   Fri Apr 6 17:21:30 2018 -0700
 
 
 
+# Incorrect PCI affinity on Xeon 9200 with hwloc 1.11.x or 2.0.x
+
+```
+****************************************************************************
+* hwloc 1.11.13 has encountered an incorrect PCI locality information.
+* PCI bus 0000:40 is supposedly close to 2nd NUMA node of 1st package,
+* however hwloc believes this is impossible on this architecture.
+* Therefore the PCI bus will be moved to 1st NUMA node of 2nd package.
+*
+* If you feel this fixup is wrong, disable it by setting in your environment
+* HWLOC_PCI_0000_40_LOCALCPUS= (empty value), and report the problem
+* to the hwloc's user mailing list together with the XML output of lstopo.
+*
+* You may silence this message by setting HWLOC_HIDE_ERRORS=1 in your environment.
+****************************************************************************
+```
+
+**This warning is wrong and the fixup must be disabled**. It appears on Xeon Skylake 9200 while it was only designed for earlier platforms. You should upgrade to hwloc 2.1+ or set environment variables such as HWLOC_PCI_0000_40_LOCALCPUS= to empty as specified in the warning (possibly multiple variables if multiple warnings).
+
+For the record, the fixup was designed for Haswell and Broadwell Xeon running in Cluster-on-Die mode. Early Linux kernels did not report PCI affinity correctly there. It was fixed in Linux 3.18 and backported to major distribution. The fixup was then removed from hwloc 2.1.
+
+
+
+
 # Invalid L3 cpuset on 24-core AMD EPYC processor
 
 ```
