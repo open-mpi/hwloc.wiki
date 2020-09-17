@@ -20,7 +20,7 @@ Date:   Fri Apr 6 17:21:30 2018 -0700
 
 
 
-# Incorrect PCI affinity on Xeon 9200 with hwloc 1.11.x or 2.0.x
+# Incorrect PCI affinity on Xeon 9200 with hwloc 1.11.x
 
 ```
 ****************************************************************************
@@ -37,9 +37,9 @@ Date:   Fri Apr 6 17:21:30 2018 -0700
 ****************************************************************************
 ```
 
-**This warning is wrong and the fixup must be disabled**. It appears on Xeon Skylake 9200 while it was only designed for earlier platforms. You should upgrade to hwloc 2.1+ or set environment variables such as HWLOC_PCI_0000_40_LOCALCPUS= to empty as specified in the warning (possibly multiple variables if multiple warnings).
+**This warning is wrong and the fixup must be disabled**. It appears on Xeon Skylake 9200 while it was only designed for earlier platforms. You should upgrade to hwloc 2+ or set environment variables such as HWLOC_PCI_0000_40_LOCALCPUS= to empty as specified in the warning (possibly multiple variables if multiple warnings).
 
-For the record, the fixup was designed for Haswell and Broadwell Xeon running in Cluster-on-Die mode. Early Linux kernels did not report PCI affinity correctly there. It was fixed in Linux 3.18 and backported to major distribution. The fixup was then removed from hwloc 2.1.
+For the record, the fixup was designed for Haswell and Broadwell Xeon running in Cluster-on-Die mode. Early Linux kernels did not report PCI affinity correctly there. It was fixed in Linux 3.18 and backported to major distribution. The fixup was broken by mistake in 2.0 and therefore always disabled.
 
 
 
