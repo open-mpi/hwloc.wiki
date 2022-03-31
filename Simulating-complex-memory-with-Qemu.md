@@ -154,6 +154,13 @@ All values must be given individually. To make node#2 (HBM) and node#4 (NVDIMM) 
 -numa dist,src=4,dst=0,val=15 -numa dist,src=4,dst=1,val=25 -numa dist,src=4,dst=2,val=30 -numa dist,src=4,dst=3,val=30 -numa dist,src=4,dst=4,val=10
 ```
 
-# HMAT
+### HMAT
 
-TODO
+`-machine hmat=on` requires an `initiator=X` attribute for each NUMA node.
+
+It's also possible to specify HMAT values, TODO.
+
+# CXL
+
+Doesn't work with Debian qemu-system-x86_64 1:6.2+dfsg-3 on 2022/03/31
+(CXL is in the manpage, but clx-pxb device and machine type=q35 aren't accepted).
