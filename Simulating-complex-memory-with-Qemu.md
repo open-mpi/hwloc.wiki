@@ -1,6 +1,11 @@
 # Soft-Reserved Memory
 
-EFI attributes may be used to mark some memory ranges as "soft-reserved" instead of normal RAM so that the kernel doesn't use them by default. This is useful for memory with different performance that should be reserved to specific uses/applications. They are exposed as DAX by default and possibly as NUMA node later. This requires to boot in UEFI (instead of legacy BIOS) and pass something like efi_fake_mem=1G@4G:0x40000 to mark 4-5GB range as soft-reserved.
+EFI attributes may be used to mark some memory ranges as "soft-reserved" instead of normal RAM so that the kernel doesn't use them by default. This is useful for memory with different performance that should be reserved to specific uses/applications. They are exposed as DAX by default and possibly as NUMA node later.
+
+#### Prerequesites
+
+This requires to boot in UEFI (instead of legacy BIOS), see the Qemu command-line below.
+For passing something like efi_fake_mem=1G@4G:0x40000(to mark 4-5GB range as soft-reserved), the kernel must have CONFIG_EFI_FAKE_MEMMAP=y (not enabled in Debian kernels by default).
 
 ### Choosing which memory range
 
