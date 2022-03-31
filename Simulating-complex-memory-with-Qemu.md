@@ -2,7 +2,7 @@
 
 EFI attributes may be used to mark some memory ranges as "soft-reserved" instead of normal RAM so that the kernel doesn't use them by default. This is useful for memory with different performance that should be reserved to specific uses/applications. They are exposed as DAX by default and possibly as NUMA node later.
 
-#### Prerequesites
+#### Prerequisites
 
 This requires to boot in UEFI (instead of legacy BIOS), see the Qemu command-line below.
 For passing something like efi_fake_mem=1G@4G:0x40000(to mark 4-5GB range as soft-reserved), the kernel must have CONFIG_EFI_FAKE_MEMMAP=y (not enabled in Debian kernels by default).
@@ -74,3 +74,71 @@ dax1.0 is offline since it contains neither CPUs nor RAM. It has `target_node=3`
       180000000-1bfffffff : System RAM (kmem) <- node#3 is back as a NUMA node
 ```
 
+# NVDIMMs
+
+### NVDIMMs in Qemu
+
+Add `-machine pc,nvdimm=on` to qemu to enable nvdimms, then make `maxmem` in `-m` equal to RAM+NVDIMM size, and `slots` in `-m` equal to number of NVDIMMs. Then create the object and device, for instance:
+
+```
+kvm \
+ -machine pc,nvdimm=on \
+ -drive if=pflash,format=raw,file=./OVMF.fd \
+ -drive media=disk,format=qcow2,file=efi.qcow2 \
+ -smp 4 \
+ -m 6G,slots=1,maxmem=7G \
+ -object memory-backend-ram,size=3G,id=ram0 \
+ -object memory-backend-ram,size=1G,id=ram1 \
+ -object memory-backend-ram,size=1G,id=ram2 \
+ -object memory-backend-ram,size=1G,id=ram3 \
+ -numa node,nodeid=0,memdev=ram0,cpus=0-1 \
+ -numa node,nodeid=1,memdev=ram1,cpus=2-3 \
+ -numa node,nodeid=2,memdev=ram2 \
+ -numa node,nodeid=3,memdev=ram3 \
+ -numa node,nodeid=4 \
+ -object memory-backend-file,id=nvdimm1,share=on,mem-path=nvdimm.img,size=1G \
+ -device nvdimm,id=nvdimm1,memdev=nvdimm1,unarmed=off,node=4
+```
+
+### DAX and NUMA node in Linux
+
+You'll get a `pmem0` in Linux, from namespace2.0 (likely not 0.0 because dax0.0 and dax1.0 are used for soft-reserved memory in this config):
+```
+% ndctl list
+[
+  {
+    "dev":"namespace2.0",
+    "mode":"fsdax",
+    "map":"dev",
+    "size":1054867456,
+    "uuid":"937b5655-a581-4961-bbbc-f6a567a86b0f",
+    "sector_size":512,
+    "align":2097152,
+    "blockdev":"pmem2"
+  }
+]
+```
+
+Convert it to DAX with
+```
+% ndctl create-namespace -f -e namespace2.0 -p pmem -t devdax
+```
+
+That DAX points to ndctl region device now:
+```
+/sys/bus/dax/devices/dax2.0 -> ../../../devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0012:00/ndbus0/region2/dax2.0/dax2.0
+```
+That region contains a single mapping since there's only one NVDIMM here, and its type is `nvdimm`:
+```
+% cat /sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0012:00/ndbus0/region2/mappings
+1
+% cat /sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0012:00/ndbus0/region2/mapping0
+nmem0,0,1073741824,0
+% cat /sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0012:00/ndbus0/nmem0/devtype
+nvdimm
+```
+
+As usual, that DAX can be made a NUMA node:
+```
+% daxctl reconfigure-device --mode=system-ram dax2.0
+```
