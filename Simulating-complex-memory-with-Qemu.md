@@ -156,11 +156,39 @@ All values must be given individually. To make node#2 (HBM) and node#4 (NVDIMM) 
 
 ### HMAT
 
-`-machine hmat=on` requires an `initiator=X` attribute for each NUMA node.
+`-machine hmat=on` requires an `initiator=X` attribute for each NUMA node, which means latency/bandwidth aren't used by Linux to define best initiators. Patch sent on 2022/04/06 to make initiator=X optional, so that we can have a memory with 2 best initiators.
 
-It's also possible to specify HMAT values, TODO.
+HMAT latency/bandwidth example for 2 CPU+memory nodes, and a third node with same (slow) performance to both CPUs:
+```
+qemu-system-x86_64 -accel kvm \
+ -machine pc,hmat=on \
+ -drive if=pflash,format=raw,file=./OVMF.fd \
+ -drive media=disk,format=qcow2,file=efi.qcow2 \
+ -smp 4 \
+ -m 3G \
+ -object memory-backend-ram,size=1G,id=ram0 \
+ -object memory-backend-ram,size=1G,id=ram1 \
+ -object memory-backend-ram,size=1G,id=ram2 \
+ -numa node,nodeid=0,memdev=ram0,cpus=0-1 \
+ -numa node,nodeid=1,memdev=ram1,cpus=2-3 \
+ -numa node,nodeid=2,memdev=ram2 \
+ -numa hmat-lb,initiator=0,target=0,hierarchy=memory,data-type=access-latency,latency=10 \
+ -numa hmat-lb,initiator=0,target=0,hierarchy=memory,data-type=access-bandwidth,bandwidth=10485760 \
+ -numa hmat-lb,initiator=0,target=1,hierarchy=memory,data-type=access-latency,latency=20 \
+ -numa hmat-lb,initiator=0,target=1,hierarchy=memory,data-type=access-bandwidth,bandwidth=5242880 \
+ -numa hmat-lb,initiator=0,target=2,hierarchy=memory,data-type=access-latency,latency=30 \
+ -numa hmat-lb,initiator=0,target=2,hierarchy=memory,data-type=access-bandwidth,bandwidth=1048576 \
+ -numa hmat-lb,initiator=1,target=0,hierarchy=memory,data-type=access-latency,latency=20 \
+ -numa hmat-lb,initiator=1,target=0,hierarchy=memory,data-type=access-bandwidth,bandwidth=5242880 \
+ -numa hmat-lb,initiator=1,target=1,hierarchy=memory,data-type=access-latency,latency=10 \
+ -numa hmat-lb,initiator=1,target=1,hierarchy=memory,data-type=access-bandwidth,bandwidth=10485760 \
+ -numa hmat-lb,initiator=1,target=2,hierarchy=memory,data-type=access-latency,latency=30 \
+ -numa hmat-lb,initiator=1,target=2,hierarchy=memory,data-type=access-bandwidth,bandwidth=1048576
+```
+Before the Qemu patch, `memdev=ram2` must be followed by `initiator=0` or `initiator=1`.
 
 # CXL
 
-Doesn't work with Debian qemu-system-x86_64 1:6.2+dfsg-3 on 2022/03/31
-(CXL is in the manpage, but clx-pxb device and machine type=q35 aren't accepted).
+Not merged in upstream Qemu yet, must take https://gitlab.com/bwidawsk/qemu/ (cxl-2.0v4 branch is the default as of 2022/07/04).
+
+Linux kernel 5.17 sees some CXL mem and pmem devices but doesn't seem to expose them through DAX yet.
