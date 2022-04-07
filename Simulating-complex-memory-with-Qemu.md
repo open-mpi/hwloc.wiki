@@ -1,3 +1,8 @@
+# NUMA topology
+
+See https://futurewei-cloud.github.io/ARM-Datacenter/qemu/how-to-configure-qemu-numa-nodes/
+
+
 # Soft-Reserved Memory
 
 EFI attributes may be used to mark some memory ranges as "soft-reserved" instead of normal RAM so that the kernel doesn't use them by default. This is useful for memory with different performance that should be reserved to specific uses/applications. They are exposed as DAX by default and possibly as NUMA node later.
@@ -143,7 +148,9 @@ As usual, that DAX can be made a NUMA node:
 % daxctl reconfigure-device --mode=system-ram dax2.0
 ```
 
-# SLIT distances
+# NUMA topology and memory performance
+
+### SLIT distances
 
 All values must be given individually. To make node#2 (HBM) and node#4 (NVDIMM) close to node#0, and node#3 (HBM) close to node#1:
 ```
@@ -154,9 +161,11 @@ All values must be given individually. To make node#2 (HBM) and node#4 (NVDIMM) 
 -numa dist,src=4,dst=0,val=15 -numa dist,src=4,dst=1,val=25 -numa dist,src=4,dst=2,val=30 -numa dist,src=4,dst=3,val=30 -numa dist,src=4,dst=4,val=10
 ```
 
-### HMAT
+### HMAT initiators
 
 `-machine hmat=on` requires an `initiator=X` attribute for each NUMA node, which means latency/bandwidth aren't used by Linux to define best initiators. Patch sent on 2022/04/06 to make initiator=X optional, so that we can have a memory with 2 best initiators.
+
+### HMAT performance attributes
 
 HMAT latency/bandwidth example for 2 CPU+memory nodes, and a third node with same (slow) performance to both CPUs:
 ```
