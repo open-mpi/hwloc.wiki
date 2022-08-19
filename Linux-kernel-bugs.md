@@ -1,6 +1,13 @@
 The following hwloc error messages are caused by the Linux kernel reporting invalid topology information. Recent errors are listed first.
 
 
+# Single packages with 2 modules exposed as 2 packages on AlderLake-N
+
+Fixed in 6.0? in commit TODO "x86/topology: Fix multiple packages shown on a single-package system"
+
+See series "x86/topology: Improve CPUID.1F handling" by Zhang Rui
+
+
 # L3 shared by the entire Package on Intel Skylake in SubNUMA Cluster mode
 
 The L3 is shared by the entire package instead of being shared by a NUMA node only (half a package).
