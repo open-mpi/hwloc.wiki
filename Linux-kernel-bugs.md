@@ -8,6 +8,20 @@ Fixed in 6.0? in commit TODO "x86/topology: Fix multiple packages shown on a sin
 See series "x86/topology: Improve CPUID.1F handling" by Zhang Rui
 
 
+# Single core instead of 4 on Hive Unmatched (riscv64)
+
+See #536
+
+**Fixed in Linux 6.1** in
+```
+commit bf6cd1c01c959a31002dfa6784c0d8caffed4cf1
+Author: Conor Dooley <conor.dooley@microchip.com>
+Date:   Tue Jul 5 20:04:34 2022 +0100
+
+    riscv: dts: sifive: Add fu740 topology information
+```
+
+
 # L3 shared by the entire Package on Intel Skylake in SubNUMA Cluster mode
 
 The L3 is shared by the entire package instead of being shared by a NUMA node only (half a package).
