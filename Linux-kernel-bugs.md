@@ -3,10 +3,14 @@ The following hwloc error messages are caused by the Linux kernel reporting inva
 
 # Single packages with 2 modules exposed as 2 packages on AlderLake-N
 
-Fixed in 6.0? in commit TODO "x86/topology: Fix multiple packages shown on a single-package system"
+**Fix in Linux 6.1** in
+```
+commit 2b12a7a126d62bdbd81f4923c21bf6e9a7fbd069
+Author: Zhang Rui <rui.zhang@intel.com>
+Date:   Fri Oct 14 17:01:46 2022 +0800
 
-See series "x86/topology: Improve CPUID.1F handling" by Zhang Rui
-
+    x86/topology: Fix multiple packages shown on a single-package system
+```
 
 # Single core instead of 4 on Hive Unmatched (riscv64)
 
