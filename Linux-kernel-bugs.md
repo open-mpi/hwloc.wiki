@@ -3,7 +3,7 @@ The following hwloc error messages are caused by the Linux kernel reporting inva
 
 # Single packages with 2 modules exposed as 2 packages on AlderLake-N
 
-**Fix in Linux 6.1** in
+**Fixed in Linux 6.1** in
 ```
 commit 2b12a7a126d62bdbd81f4923c21bf6e9a7fbd069
 Author: Zhang Rui <rui.zhang@intel.com>
