@@ -198,6 +198,145 @@ Before the Qemu patch, `memdev=ram2` must be followed by `initiator=0` or `initi
 
 # CXL
 
-Not merged in upstream Qemu yet, must take https://gitlab.com/bwidawsk/qemu/ (cxl-2.0v4 branch is the default as of 2022/07/04).
+Linux 6.3 should have required patches for PMEM and RAM regions. Qemu branch cxl-2023-01-26 from https://gitlab.com/jic23/qemu works.
 
-Linux kernel 5.17 sees some CXL mem and pmem devices but doesn't seem to expose them through DAX yet.
+### Single PMEM device on single 4-core socket
+
+```
+qemu-system-x86_64 \
+  -machine q35,accel=kvm,nvdimm=on,cxl=on \
+  -drive if=pflash,format=raw,file=$FILES/OVMF.fd \
+  -drive media=disk,format=qcow2,file=$FILES/efi.qcow2 \
+  -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
+  -netdev user,id=net0,hostfwd=tcp::10022-:22 \
+  -m 4G,slots=8,maxmem=8G \
+  -smp 4 \
+  -object memory-backend-ram,size=4G,id=mem0 \
+  -numa node,nodeid=0,cpus=0-3,memdev=mem0 \
+  -object memory-backend-file,id=pmem0,share=on,mem-path=/tmp/cxltest.raw,size=256M \
+  -object memory-backend-file,id=cxl-lsa0,share=on,mem-path=/tmp/lsa.raw,size=256M \
+  -device pxb-cxl,bus_nr=12,bus=pcie.0,id=cxl.1 \
+  -device cxl-rp,port=0,bus=cxl.1,id=root_port13,chassis=0,slot=2 \
+  -device cxl-type3,bus=root_port13,persistent-memdev=pmem0,lsa=cxl-lsa0,id=cxl-pmem0 \
+  -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G
+```
+
+### Two RAM devices on single 4-core socket
+
+```
+qemu-system-x86_64 \
+  -machine q35,accel=kvm,nvdimm=on,cxl=on \
+  -drive if=pflash,format=raw,file=$FILES/OVMF.fd \
+  -drive media=disk,format=qcow2,file=$FILES/efi.qcow2 \
+  -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
+  -netdev user,id=net0,hostfwd=tcp::10022-:22 \
+  -m 2G,slots=8,maxmem=6G \
+  -smp cpus=4,cores=2,sockets=2 \
+  -object memory-backend-ram,size=1G,id=mem0 \
+  -numa node,nodeid=0,cpus=0-1,memdev=mem0 \
+  -object memory-backend-ram,size=1G,id=mem1 \
+  -numa node,nodeid=1,cpus=2-3,memdev=mem1 \
+  -object memory-backend-ram,id=vmem0,share=on,size=256M \
+  -device pxb-cxl,numa_node=0,bus_nr=12,bus=pcie.0,id=cxl.1 \
+  -device cxl-rp,port=0,bus=cxl.1,id=root_port13,chassis=0,slot=2 \
+  -device cxl-type3,bus=root_port13,volatile-memdev=vmem0,id=cxl-vmem0 \
+  -object memory-backend-ram,id=vmem1,share=on,size=256M \
+  -device pxb-cxl,numa_node=1,bus_nr=14,bus=pcie.0,id=cxl.2 \
+  -device cxl-rp,port=0,bus=cxl.2,id=root_port14,chassis=1,slot=2 \
+  -device cxl-type3,bus=root_port14,volatile-memdev=vmem1,id=cxl-vmem1 \
+  -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G,cxl-fmw.1.targets.0=cxl.2,cxl-fmw.1.size=4G
+```
+
+### Single socket with CXL switch in front of 2 switches with 2 regions each, but single region usable
+
+```
+qemu-system-x86_64 \
+  -machine q35,accel=kvm,nvdimm=on,cxl=on \
+  -drive if=pflash,format=raw,file=$FILES/OVMF.fd \
+  -drive media=disk,format=qcow2,file=$FILES/efi.qcow2 \
+  -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
+  -netdev user,id=net0,hostfwd=tcp::10022-:22 \
+  -m 4G,slots=8,maxmem=8G \
+  -smp 4 \
+  -object memory-backend-ram,size=4G,id=mem0 \
+  -numa node,nodeid=0,cpus=0-3,memdev=mem0 \
+  -object memory-backend-ram,id=cxl-mem0,share=on,size=256M \
+  -object memory-backend-file,id=cxl-pmem1,share=on,mem-path=/tmp/cxltest1.raw,size=256M \
+  -object memory-backend-ram,id=cxl-mem2,share=on,size=256M \
+  -object memory-backend-ram,id=cxl-mem3,share=on,size=256M \
+  -object memory-backend-file,id=cxl-pmem3,share=on,mem-path=/tmp/cxltest3.raw,size=256M \
+  -object memory-backend-file,id=cxl-lsa1,share=on,mem-path=/tmp/lsa1.raw,size=256M \
+  -object memory-backend-file,id=cxl-lsa3,share=on,mem-path=/tmp/lsa3.raw,size=256M \
+  -device pxb-cxl,bus_nr=12,bus=pcie.0,id=cxl.1 \
+  -device cxl-rp,port=0,bus=cxl.1,id=root_port0,chassis=0,slot=0 \
+  -device cxl-upstream,bus=root_port0,id=interm0 \
+  -device cxl-downstream,port=0,bus=interm0,id=intermport0,chassis=1,slot=1 \
+  -device cxl-downstream,port=1,bus=interm0,id=intermport1,chassis=1,slot=2 \
+  -device cxl-upstream,bus=intermport0,id=us0 \
+  -device cxl-downstream,port=0,bus=us0,id=swport0,chassis=2,slot=4 \
+  -device cxl-type3,bus=swport0,volatile-memdev=cxl-mem0,id=cxl-mem0 \
+  -device cxl-downstream,port=1,bus=us0,id=swport1,chassis=2,slot=5 \
+  -device cxl-type3,bus=swport1,persistent-memdev=cxl-pmem1,lsa=cxl-lsa1,id=cxl-pmem1 \
+  -device cxl-upstream,bus=intermport1,id=us1 \
+  -device cxl-downstream,port=2,bus=us1,id=swport2,chassis=3,slot=6 \
+  -device cxl-type3,bus=swport2,volatile-memdev=cxl-mem2,id=cxl-mem2 \
+  -device cxl-downstream,port=3,bus=us1,id=swport3,chassis=3,slot=7 \
+  -device cxl-type3,bus=swport3,volatile-memdev=cxl-mem3,persistent-memdev=cxl-pmem3,lsa=cxl-lsa3,id=cxl-pmem3 \
+  -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G,cxl-fmw.0.interleave-granularity=4k
+```
+
+### Two socket with one CXL switch each, and 3 devices between each switch, with 4 available region
+
+```
+qemu-system-x86_64 \
+  -machine q35,accel=kvm,nvdimm=on,cxl=on \
+  -drive if=pflash,format=raw,file=$FILES/OVMF.fd \
+  -drive media=disk,format=qcow2,file=$FILES/efi.qcow2 \
+  -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
+  -netdev user,id=net0,hostfwd=tcp::10022-:22 \
+  -m 2G,slots=8,maxmem=6G \
+  -smp cpus=4,cores=2,sockets=2 \
+  -object memory-backend-ram,size=1G,id=mem0 \
+  -numa node,nodeid=0,cpus=0-1,memdev=mem0 \
+  -object memory-backend-ram,size=1G,id=mem1 \
+  -numa node,nodeid=1,cpus=2-3,memdev=mem1 \
+\
+  -object memory-backend-ram,id=cxl-mem0,share=on,size=256M \
+  -device pxb-cxl,numa_node=0,bus_nr=16,bus=pcie.0,id=cxl.0 \
+  -device cxl-rp,port=0,bus=cxl.0,id=root_port16,chassis=0,slot=0 \
+  -device cxl-type3,bus=root_port16,volatile-memdev=cxl-mem0,id=cxl-mem0 \
+\
+  -object memory-backend-file,id=cxl-pmem1,share=on,mem-path=/tmp/cxltest1.raw,size=256M \
+  -object memory-backend-file,id=cxl-lsa1,share=on,mem-path=/tmp/lsa1.raw,size=256M \
+  -object memory-backend-ram,id=cxl-mem2,share=on,size=256M \
+  -object memory-backend-file,id=cxl-pmem2,share=on,mem-path=/tmp/cxltest2.raw,size=256M \
+  -object memory-backend-file,id=cxl-lsa2,share=on,mem-path=/tmp/lsa2.raw,size=256M \
+  -device pxb-cxl,numa_node=0,bus_nr=24,bus=pcie.0,id=cxl.1 \
+  -device cxl-rp,port=0,bus=cxl.1,id=root_port24,chassis=1,slot=0 \
+  -device cxl-upstream,bus=root_port24,id=sw0 \
+  -device cxl-downstream,port=1,bus=sw0,id=sw0port1,chassis=1,slot=1 \
+  -device cxl-type3,bus=sw0port1,persistent-memdev=cxl-pmem1,lsa=cxl-lsa1,id=cxl-pmem1 \
+  -device cxl-downstream,port=2,bus=sw0,id=sw0port2,chassis=1,slot=2 \
+  -device cxl-type3,bus=sw0port2,volatile-memdev=cxl-mem2,persistent-memdev=cxl-pmem2,lsa=cxl-lsa2,id=cxl-pmem2 \
+\
+  -device pxb-cxl,numa_node=1,bus_nr=32,bus=pcie.0,id=cxl.2 \
+  -device cxl-rp,port=0,bus=cxl.2,id=root_port32,chassis=2,slot=0 \
+  -device cxl-upstream,bus=root_port32,id=sw1 \
+  -device cxl-downstream,port=0,bus=sw1,id=sw1port0,chassis=2,slot=1 \
+  -object memory-backend-ram,id=cxl-mem3,share=on,size=256M \
+  -device cxl-type3,bus=sw1port0,volatile-memdev=cxl-mem3,id=cxl-mem3 \
+  -device cxl-downstream,port=1,bus=sw1,id=sw1port1,chassis=2,slot=2 \
+  -object memory-backend-ram,id=cxl-mem4,share=on,size=256M \
+  -device cxl-type3,bus=sw1port1,volatile-memdev=cxl-mem4,id=cxl-mem4 \
+\
+  -object memory-backend-file,id=cxl-pmem5,share=on,mem-path=/tmp/cxltest5.raw,size=256M \
+  -object memory-backend-file,id=cxl-lsa5,share=on,mem-path=/tmp/lsa5.raw,size=256M \
+  -device pxb-cxl,numa_node=1,bus_nr=40,bus=pcie.0,id=cxl.3 \
+  -device cxl-rp,port=0,bus=cxl.3,id=root_port40,chassis=3,slot=0 \
+  -device cxl-type3,bus=root_port40,persistent-memdev=cxl-pmem5,lsa=cxl-lsa5,id=cxl-pmem5 \
+  -M \
+cxl-fmw.0.targets.0=cxl.0,cxl-fmw.0.size=4G,cxl-fmw.0.interleave-granularity=8k,\
+cxl-fmw.1.targets.0=cxl.1,cxl-fmw.1.size=4G,cxl-fmw.1.interleave-granularity=8k,\
+cxl-fmw.2.targets.0=cxl.2,cxl-fmw.2.size=4G,cxl-fmw.2.interleave-granularity=8k,\
+cxl-fmw.3.targets.0=cxl.3,cxl-fmw.3.size=4G,cxl-fmw.3.interleave-granularity=8k
+```
