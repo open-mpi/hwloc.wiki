@@ -202,6 +202,8 @@ Linux 6.3 should have required patches for PMEM and RAM regions. Qemu branch cxl
 
 ### Single PMEM device on single 4-core socket
 
+First we need a CXL hostbridge (pxb-cxl "cxl.1" here), then we attach a root-port (cxl-rp "root_port13" here), then a Type 3 device (which uses pmem+lsa defined in objects memory-backend-file above). Finally we need a Fixed Memory Window (cxl-fwm).
+
 ```
 qemu-system-x86_64 \
   -machine q35,accel=kvm,nvdimm=on,cxl=on \
@@ -222,6 +224,10 @@ qemu-system-x86_64 \
 ```
 
 ### Two RAM devices on single 4-core socket
+
+Same as above but with a single memory-backend-ram per RAM device instead of 2 memory-backend-file per PMEM device (no LSA needed for RAM).
+
+We want two regions (one per CXL device, instead of a single interleaved one), we need 2 fwm, and right now Qemu requires 2 different PXB+RB to do so.
 
 ```
 qemu-system-x86_64 \
@@ -248,6 +254,10 @@ qemu-system-x86_64 \
 ```
 
 ### Single socket with CXL switch in front of 2 switches with 2 regions each, but single region usable
+
+Instead of attaching devices below a RP, we create a switch 'interm0' with 'cxl-upstream'. Then we define two ports 'intermport0' and 'intermport1' below that switch with 'cxl-downstream'. Below each port, we attach one switch ('us0' and 'us1' respectively). And finally we put one RAM device and one PMEM device below 'us0', and one RAM device and one RAM+PMEM device below 'us1'.
+
+Single FWM, hence single region, possibly interleaved, but no way to use both RAM and PMEM simultaneously.
 
 ```
 qemu-system-x86_64 \
@@ -286,6 +296,8 @@ qemu-system-x86_64 \
 ```
 
 ### Two socket with one CXL switch each, and 3 devices between each switch, with 4 available region
+
+4 host bridges and 4 FWM so that we may create 4 regions.
 
 ```
 qemu-system-x86_64 \
