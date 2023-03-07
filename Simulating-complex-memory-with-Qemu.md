@@ -199,7 +199,11 @@ Linux 6.3 will most of the required patches for PMEM and RAM regions. Qemu branc
 
 ### Single PMEM device on single 4-core socket
 
-First we need a CXL hostbridge (pxb-cxl "cxl.1" here), then we attach a root-port (cxl-rp "root_port13" here), then a Type 3 device. This is PMEM device so it needs two "memory-backend-file" objects, one for the memory ("pmem0" here) and one for its label storage area ("cxl-lsa0" here). Finally we need a Fixed Memory Window (cxl-fwm) to map that memory in the host.
+First we need a CXL hostbridge (pxb-cxl "cxl.1" here), then we attach a root-port (cxl-rp "root_port13" here), then a Type 3 device.
+
+In this case is PMEM device so it needs two "memory-backend-file" objects, one for the memory ("pmem0" here) and one for its label storage area ("cxl-lsa0" here). Finally we need a Fixed Memory Window (cxl-fwm) to map that memory in the host.
+
+There can be multiple PXBs, multiple RPs behind each PXB, but only one device behind each RP unless we place CXL switches between RP and devices.
 
 ```
 qemu-system-x86_64 \
@@ -220,13 +224,13 @@ qemu-system-x86_64 \
   -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G
 ```
 
-### Two RAM devices on single 4-core socket
+### Two RAM devices on single 4-core socket, on different PXBs
 
-RAM device need only one device (memory-backend-ram since its volatile) since they have to LSA.
+RAM devices need only one Qemu object ("memory-backend-ram" since its volatile) since they have no LSA.
 
-We define 2 FWM so that we can get one region per device instead of a single (interleaved) region.
+We define 2 FWM, one per PXB. We'll get one region per device.
 
-Devices are attached to different different PXB here, which a single RP each, although that's not required (see below).
+Devices are attached to different PXBs here, with a single RP each, although that's not required (see below).
 
 ```
 qemu-system-x86_64 \
@@ -252,11 +256,42 @@ qemu-system-x86_64 \
   -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G,cxl-fmw.1.targets.0=cxl.2,cxl-fmw.1.size=4G
 ```
 
+### Two RAM devices on single 4-core socket, on single PXB
+
+Same as above but we don't want two PXBs. We have 2 RPs on the same PXB, and one device on each RP.
+
+Another solution would be to have a single RP and a switch (see below). However Linux (at least 6.3) doesn't correct propagate decoders unless we have a second RP, hence we'd need to add a second RP anyway.
+
+```
+qemu-system-x86_64 \
+  -machine q35,accel=kvm,nvdimm=on,cxl=on \
+  -drive if=pflash,format=raw,file=$FILES/OVMF.fd \
+  -drive media=disk,format=qcow2,file=$FILES/efi.qcow2 \
+  -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
+  -netdev user,id=net0,hostfwd=tcp::10022-:22 \
+  -m 2G,slots=8,maxmem=6G \
+  -smp cpus=4,cores=2,sockets=2 \
+  -object memory-backend-ram,size=1G,id=mem0 \
+  -numa node,nodeid=0,cpus=0-1,memdev=mem0 \
+  -object memory-backend-ram,size=1G,id=mem1 \
+  -numa node,nodeid=1,cpus=2-3,memdev=mem1 \
+  -object memory-backend-ram,id=vmem0,share=on,size=256M \
+  -object memory-backend-ram,id=vmem1,share=on,size=256M \
+  -device pxb-cxl,numa_node=0,bus_nr=12,bus=pcie.0,id=cxl.1 \
+  -device cxl-rp,port=0,bus=cxl.1,id=root_port13,chassis=0,slot=2 \
+  -device cxl-type3,bus=root_port13,volatile-memdev=vmem0,id=cxl-vmem0 \
+  -device cxl-rp,port=0,bus=cxl.2,id=root_port14,chassis=1,slot=2 \
+  -device cxl-type3,bus=root_port14,volatile-memdev=vmem1,id=cxl-vmem1 \
+  -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G
+```
+
+There's a single FWM here, can be used either as a single interleaved region or 2 separate regions.
+
 ### Single socket with CXL switch in front of 2 switches with 2 regions each, but single region usable
 
-Instead of attaching devices below different PXB+RP, we create a switch 'interm0' with 'cxl-upstream'. Then we define two ports 'intermport0' and 'intermport1' below that switch with 'cxl-downstream'. Below each port, we attach one switch ('us0' and 'us1' respectively). And finally we put one RAM device and one PMEM device below 'us0', and one RAM device and one RAM+PMEM device below 'us1'.
+Below the PXB+RP, we create a switch 'interm0' with 'cxl-upstream'. Then we define two ports 'intermport0' and 'intermport1' below that switch with 'cxl-downstream'. Below each port, we attach one switch ('us0' and 'us1' respectively). And finally we put one RAM device and one PMEM device below 'us0', and one RAM device and one RAM+PMEM device below 'us1'.
 
-Single FWM, hence single region, possibly interleaved, but no way to use both RAM and PMEM simultaneously.
+Single FWM, hence no way to use both RAM and PMEM simultaneously. But multiple RAM (or PMEM respectively) devices may be used simultaneously either as separed RAM regions (or PMEM respectively) or a single interleaved one.
 
 ```
 qemu-system-x86_64 \
@@ -294,11 +329,11 @@ qemu-system-x86_64 \
   -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G,cxl-fmw.0.interleave-granularity=4k
 ```
 
-### Two socket with one CXL switch each, and 3 devices between each switch, with 4 available region
+### Two sockets with one CXL switch each, and 3 devices between each switch, with 4 FWM
 
 4 PXB. 1st and 4th have a single device. 2nd and 3rd have a switch with 2 devices each.
 
-We 4 FWM, one per PXB, so that we may create 4 regions.
+4 FWM, one per PXB.
 
 ```
 qemu-system-x86_64 \
@@ -353,3 +388,35 @@ cxl-fmw.1.targets.0=cxl.1,cxl-fmw.1.size=4G,cxl-fmw.1.interleave-granularity=8k,
 cxl-fmw.2.targets.0=cxl.2,cxl-fmw.2.size=4G,cxl-fmw.2.interleave-granularity=8k,\
 cxl-fmw.3.targets.0=cxl.3,cxl-fmw.3.size=4G,cxl-fmw.3.interleave-granularity=8k
 ```
+
+### Using CXL devices on Linux
+
+The CXL command-line tool comes with ndctl. However release 0.76 doesn't contain support for volatile regions yet. USe the vv/volatile-regions branch from the https://github.com/pmem/ndctl
+
+To see the list of devices:
+```
+$ cxl list -M
+```
+To see the list of decoders:
+```
+$ cxl list -D
+```
+The tool is supposed to find the right decoder automatically but it doesn't do it yet, hence we have to manually specifying it when creating regions.
+
+To create a region using RAM device "mem0" and decoder "decoder0.0":
+```
+$ cxl create-region -m -t ram -d decoder0.0 mem0
+```
+To create a region interleaved between 2 RAM device "mem0" and "mem1" and decoder "decoder0.0":
+```
+$ cxl create-region -m -t ram -d decoder0.0 -w 2 mem0 mem1
+```
+If using PMEM device, change into `-t pmem`.
+
+Once a RAM region is created, a new DAX device should appear under /sys/bus/dax/devices. Linux 6.3 may make it an offline NUMA node by default. Use `daxctl online-memory dax0.0` to make it online. Older kernels may make it a DAX device only instead. Use `daxctl reconfigure-device --mode=devdax dax0.0` to make it an (online) NUMA node.
+
+PMEM regions need a namespace first.
+```
+$ ndctl create-namespace -t pmem -m devdax -r region0 -f
+```
+This will create DAX device such as dax0.0, which is not converted to NUMA node automatically. Use `daxctl reconfigure-device --mode=devdax dax0.0` to do so.
