@@ -402,9 +402,18 @@ To see the list of decoders:
 ```
 $ cxl list -D
 ```
-The tool is supposed to find the right decoder automatically but it doesn't do it yet, hence we have to manually specifying it when creating regions.
 
-##### RAM regions
+#### Decoders
+
+Using regions requires a "decoder" at each level of the hierarchy. In practice, only the "root" decoder is required at region creation. Other level will get their decoder automatically (except on Linux 6.3 where single RP can cause some decoder shortage...).
+
+The cxl tool is supposed to find the right decoder automatically but it doesn't do it yet, hence we have to manually specifying it.
+
+Root decoders are decoder0.0 ... decoder0.3 if there are 4 PXB. To see which PCI bus is associated with a decoder, run `cxl list -v` and look for `decoders:root`. Attribute `"target":"pci0000:10"` means all PCI/CXL devices behing that bus may use that decoder.
+
+Otherwise just try decoder0.X until it works.
+
+#### RAM regions
 
 To create a region using RAM device "mem0" and decoder "decoder0.0":
 ```
