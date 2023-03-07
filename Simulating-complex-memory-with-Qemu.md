@@ -195,11 +195,11 @@ Before the Qemu patch, `memdev=ram2` must be followed by `initiator=0` or `initi
 
 # CXL
 
-Linux 6.3 should have required patches for PMEM and RAM regions. Qemu branch cxl-2023-01-26 from https://gitlab.com/jic23/qemu works.
+Linux 6.3 will most of the required patches for PMEM and RAM regions. Qemu branch cxl-2023-01-26 from https://gitlab.com/jic23/qemu works.
 
 ### Single PMEM device on single 4-core socket
 
-First we need a CXL hostbridge (pxb-cxl "cxl.1" here), then we attach a root-port (cxl-rp "root_port13" here), then a Type 3 device (which uses pmem+lsa defined in objects memory-backend-file above). Finally we need a Fixed Memory Window (cxl-fwm).
+First we need a CXL hostbridge (pxb-cxl "cxl.1" here), then we attach a root-port (cxl-rp "root_port13" here), then a Type 3 device. This is PMEM device so it needs two "memory-backend-file" objects, one for the memory ("pmem0" here) and one for its label storage area ("cxl-lsa0" here). Finally we need a Fixed Memory Window (cxl-fwm) to map that memory in the host.
 
 ```
 qemu-system-x86_64 \
@@ -222,9 +222,11 @@ qemu-system-x86_64 \
 
 ### Two RAM devices on single 4-core socket
 
-Same as above but with a single memory-backend-ram per RAM device instead of 2 memory-backend-file per PMEM device (no LSA needed for RAM).
+RAM device need only one device (memory-backend-ram since its volatile) since they have to LSA.
 
-We want two regions (one per CXL device, instead of a single interleaved one), we need 2 fwm, and right now Qemu requires 2 different PXB+RB to do so.
+We define 2 FWM so that we can get one region per device instead of a single (interleaved) region.
+
+Devices are attached to different different PXB here, which a single RP each, although that's not required (see below).
 
 ```
 qemu-system-x86_64 \
@@ -252,7 +254,7 @@ qemu-system-x86_64 \
 
 ### Single socket with CXL switch in front of 2 switches with 2 regions each, but single region usable
 
-Instead of attaching devices below a RP, we create a switch 'interm0' with 'cxl-upstream'. Then we define two ports 'intermport0' and 'intermport1' below that switch with 'cxl-downstream'. Below each port, we attach one switch ('us0' and 'us1' respectively). And finally we put one RAM device and one PMEM device below 'us0', and one RAM device and one RAM+PMEM device below 'us1'.
+Instead of attaching devices below different PXB+RP, we create a switch 'interm0' with 'cxl-upstream'. Then we define two ports 'intermport0' and 'intermport1' below that switch with 'cxl-downstream'. Below each port, we attach one switch ('us0' and 'us1' respectively). And finally we put one RAM device and one PMEM device below 'us0', and one RAM device and one RAM+PMEM device below 'us1'.
 
 Single FWM, hence single region, possibly interleaved, but no way to use both RAM and PMEM simultaneously.
 
@@ -294,7 +296,9 @@ qemu-system-x86_64 \
 
 ### Two socket with one CXL switch each, and 3 devices between each switch, with 4 available region
 
-4 host bridges and 4 FWM so that we may create 4 regions.
+4 PXB. 1st and 4th have a single device. 2nd and 3rd have a switch with 2 devices each.
+
+We 4 FWM, one per PXB, so that we may create 4 regions.
 
 ```
 qemu-system-x86_64 \
