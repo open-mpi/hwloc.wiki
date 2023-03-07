@@ -391,17 +391,20 @@ cxl-fmw.3.targets.0=cxl.3,cxl-fmw.3.size=4G,cxl-fmw.3.interleave-granularity=8k
 
 ### Using CXL devices on Linux
 
-The CXL command-line tool comes with ndctl. However release 0.76 doesn't contain support for volatile regions yet. USe the vv/volatile-regions branch from the https://github.com/pmem/ndctl
+The CXL command-line tool comes with ndctl. However release 0.76 doesn't contain support for volatile regions yet. Use the vv/volatile-regions branch from the https://github.com/pmem/ndctl
 
 To see the list of devices:
 ```
 $ cxl list -M
 ```
+
 To see the list of decoders:
 ```
 $ cxl list -D
 ```
 The tool is supposed to find the right decoder automatically but it doesn't do it yet, hence we have to manually specifying it when creating regions.
+
+##### RAM regions
 
 To create a region using RAM device "mem0" and decoder "decoder0.0":
 ```
@@ -411,11 +414,17 @@ To create a region interleaved between 2 RAM device "mem0" and "mem1" and decode
 ```
 $ cxl create-region -m -t ram -d decoder0.0 -w 2 mem0 mem1
 ```
-If using PMEM device, change into `-t pmem`.
-
 Once a RAM region is created, a new DAX device should appear under /sys/bus/dax/devices. Linux 6.3 may make it an offline NUMA node by default. Use `daxctl online-memory dax0.0` to make it online. Older kernels may make it a DAX device only instead. Use `daxctl reconfigure-device --mode=devdax dax0.0` to make it an (online) NUMA node.
 
-PMEM regions need a namespace first.
+A single decoder may be used for multiple regions, but it cannot mix RAM and PMEM regions.
+
+#### PMEM regions
+
+If using PMEM device, change into `-t pmem` (and change the decoder if already used for a RAM region).
+```
+$ cxl create-region -m -t pmem -d decoder0.1 mem1
+```
+PMEM regions need a namespace before they are usable:
 ```
 $ ndctl create-namespace -t pmem -m devdax -r region0 -f
 ```
