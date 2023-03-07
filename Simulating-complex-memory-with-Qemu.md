@@ -326,7 +326,7 @@ qemu-system-x86_64 \
   -device cxl-type3,bus=swport2,volatile-memdev=cxl-mem2,id=cxl-mem2 \
   -device cxl-downstream,port=3,bus=us1,id=swport3,chassis=3,slot=7 \
   -device cxl-type3,bus=swport3,volatile-memdev=cxl-mem3,persistent-memdev=cxl-pmem3,lsa=cxl-lsa3,id=cxl-pmem3 \
-  -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G,cxl-fmw.0.interleave-granularity=4k
+  -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G
 ```
 
 ### Two sockets with one CXL switch each, and 3 devices between each switch, with 4 FWM
@@ -383,10 +383,19 @@ qemu-system-x86_64 \
   -device cxl-rp,port=0,bus=cxl.3,id=root_port40,chassis=3,slot=0 \
   -device cxl-type3,bus=root_port40,persistent-memdev=cxl-pmem5,lsa=cxl-lsa5,id=cxl-pmem5 \
   -M \
-cxl-fmw.0.targets.0=cxl.0,cxl-fmw.0.size=4G,cxl-fmw.0.interleave-granularity=8k,\
-cxl-fmw.1.targets.0=cxl.1,cxl-fmw.1.size=4G,cxl-fmw.1.interleave-granularity=8k,\
-cxl-fmw.2.targets.0=cxl.2,cxl-fmw.2.size=4G,cxl-fmw.2.interleave-granularity=8k,\
-cxl-fmw.3.targets.0=cxl.3,cxl-fmw.3.size=4G,cxl-fmw.3.interleave-granularity=8k
+cxl-fmw.0.targets.0=cxl.0,cxl-fmw.0.size=4G,\
+cxl-fmw.1.targets.0=cxl.1,cxl-fmw.1.size=4G,\
+cxl-fmw.2.targets.0=cxl.2,cxl-fmw.2.size=4G,\
+cxl-fmw.3.targets.0=cxl.3,cxl-fmw.3.size=4G
+```
+
+### Interleaving across PXBs
+
+It's possible to interleave regions across multiple devices, very easily when on the same PXB, but also on different PXB. In the latter case, the FWM must specify multiple targets and interleaving commands (see below) will have to strictly match these targets.
+
+This configuration will interleave the first FWM between buses cxl.1 and cxl.2 with granularity 8k:
+```
+-M cxl-fmw.0.targets.0=cxl.1,cxl-fwm.0.targets.1=cxl.2,cxl-fmw.0.size=4G,cxl-fmw.0.interleave-granularity=8k
 ```
 
 ### Using CXL devices on Linux
