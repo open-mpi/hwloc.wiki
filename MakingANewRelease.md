@@ -277,3 +277,23 @@ ensures that we don't make new nightly snapshot tarballs that have the
 "A.B" version number.  Specifically, version A.B has been released --
 so we shouldn't make any more snapshot tarballs with that version
 number.
+
+
+Github Release
+--------------
+Some users watch Github release notifications to update their hwloc,
+hence it's nice to update there too.
+However Github automatic releases only ship a snapshot of the tag without
+running autogen or generating the doc. Hence those are disabled (and the
+release page is hidden from the main page).
+
+For non-RC releases, we manually publish a github release once the tag is pushed.
+Go to https://github.com/open-mpi/hwloc/releases and draft a new release:
+* select the appropriate tag
+* copy paste the big disclaimer from previous releases in the title an description
+* add our official tarballs/winballs
+
+
+Android Release
+---------------
+Some releases deserve an Android app update (both Play store and F-Droid).
