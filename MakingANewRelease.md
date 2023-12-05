@@ -137,11 +137,6 @@ https://github.com/open-mpi/ompi-www/.
 #### Post Doxygen Documentation
 
 1. Cd to the `projects/hwloc/doc` directory.
-   1. Put PDFs from your release tarball into that directory, obeying
-      the naming conventions: `hwloc-vA.B[greek]-letter.pdf` and
-      `<same>-a4.pdf`.
-   1. Make a new directory `vA.B<greek>` for the new HTML
-      documentation.
    1. Expand your release tarball and run configure on it.  Cd into
       the `doc` directory.
    1. **IMPORTANT:** Ensure to have a recent version of Doxygen before
@@ -152,10 +147,10 @@ https://github.com/open-mpi/ompi-www/.
       docs *exactly match* the release tarballs.
    1. Run `doxygen www.open-mpi.org.cfg`.  This will generate a
       directory named `www.open-mpi.org`.
-   1. Copy the entire contents of the `www.open-mpi.org/html`
-      directory to `projects/hwloc/doc/vA.B<greek>`.
-   1. Also copy the `www.open-mpi.org*inc` files from the expanded
-      tarball's `doc` directory to `projects/hwloc/doc/vA.B<greek>`.
+   1. Use `contrib/dist/publish_doc` from a GIT tree to copy the
+      generated PDF and HTML directory to the website clone.
+   1. Check the links displayed at the end of `publish_doc` script
+      in case they need to be updated in the front page.
    1. Edit the `projects/hwloc/doc/index.php` file to update the arrays of docs to be displayed.
       * Browse to `projects/hwloc/doc/` and ensure that your
         prerelease PDF and HTML links show up and work properly.
@@ -166,18 +161,15 @@ https://github.com/open-mpi/ompi-www/.
 
 1. Edit the `projects/hwloc/nav.inc file`.
 1. Add a line for the new series.  You might want to label it
-   "(prerelease)", or somesuch.
-
-#### Check Everything
-
- 1. Browse all the pages that you just added and ensure that they are
- all working properly, including all links.
+   "(new)", "(beta)", or somesuch.
 
 #### Git Commit
 
  1. Make sure to `git add` all new files.
- 1. Then Git commit and push to Github when you're sure that
-    everything is correct.
+ 1. Then Git commit and push to your Github clone.
+ 1. Pull it on AWS
+ 1. Browse all the pages that you just added and ensure that they are all working properly, including all links.
+ 1. When you're sure everything is correct, do a PR and merge it.
  1. **REMEMBER:**
       The main Open MPI web site runs `git pull` every hour or so.  So
       even if your changes aren't immediately visible on the main site,
@@ -257,15 +249,9 @@ hosting pre-release documentation after a final release is made.**
    * Edit `projects/hwloc/doc/index.php`
    * Add a new link for the new release series.
 
-#### Check Everything
+#### Check Everything and Git Push/PR/Merge
 
-Follow the same steps as above for checking everything.
-
-#### Git Commit
-
-Once you have Git removed all relevant files and/or directories,
-follow the same steps as above to commit all the web site changes back
-to Github.
+Follow the same steps as above for checking and merging everything.
 
 ### Git
 
