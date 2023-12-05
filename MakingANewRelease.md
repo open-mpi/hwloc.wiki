@@ -89,6 +89,8 @@ and [page
 2](http://www.gnu.org/software/libtool/manual/html_node/Updating-version-info.html#Updating-version-info). And
 commit these changes.
 
+Update the JenkinsFile using a different night time for scheduled extended builds.
+
 Back on the master branch, edit the VERSION file and ensure that it is now set
 to version A.(B+1) and its greek is set to something like "a1".
 
@@ -100,14 +102,6 @@ $ git push origin vA.B
 $ git push origin hwloc-A.B-branch
 $ git push origin master
 ```
-
-### Nightly Builds
-
-Hwloc's build server is on AWS.
-
-1. Add the vA.B to the list of hwloc branch to be built in the ompi-scripts repository.
-
-1. Tell Brian Barrett which autotools you need for that branch.
 
 #### Post the Tarballs
 
@@ -139,18 +133,6 @@ https://github.com/open-mpi/ompi-www/.
       `software/hwloc/vA.B/` and see your release tarballs listed.
       * Double check that the download links work
       * Double check that the link to the Git NEWS file works
-
-#### Update Nightly Snapshots
-
-1. Cd to the `software/hwloc/nightly` directory.
-   1. Copy the prior release series tree into a new tree: `cp vA.(B-1)
-      vA.B` (e.g., `cp v1.0 v1.1`).
-   1. Edit the `vA.B/index.php` file and change all instances of
-      `vA_(B-1)` to `vA_B` and all instances of `vA.(B-1)` to `vA.B`.
-1. Edit the `software/hwloc/nightly/index.php` file and add some text
-   about your new series, including a link to the `vA.B` directory.
-   * **IMPORTANT:** Use a trailing slash in the HREF when you link to
-     a directory.  E.g., `<a href="vA.B/">version A.B</a>`.
 
 #### Post Doxygen Documentation
 
