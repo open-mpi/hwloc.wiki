@@ -1,4 +1,5 @@
-# Install qemu
+# Install a Virtual Machine using qemu
+## Install qemu
 Get qemu \
 ```git clone https://gitlab.com/qemu-project/qemu.git```
 
@@ -10,7 +11,7 @@ cd build \
 make -j \
 sudo make install \
 ```
-# Install a VM using qemu
+## Install a VM using qemu
 Get an image of debian12.2.0 we want to boot on as a virtual machine: \
 ``` wget https://www.debian.org/distrib/netinst/debian-12.2.0-amd64-netinst.iso . ```
 
@@ -25,7 +26,7 @@ qemu-system-x86_64 -boot d -cdrom debian-12.2.0-amd64-netinst.iso -m 4G \
 ```
 Follow all instruction from the interface and you're done. -accel kvm helps boosting the installation time (from 1h30 to 20min in my case)
 
-# Launch our new VM
+## Launch our new VM
 Let's say we want to run debian with 8Gb of ram: \
 ```qemu-system-x86_64 -hda mydisk.img -m 8G -accel kvm```
 
