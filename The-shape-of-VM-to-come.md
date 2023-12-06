@@ -41,3 +41,21 @@ Just in case, you can re-enable it with:
 systemctl set-default graphical.target
 sudo reboot
 ```
+# Set hardaware features
+## A simple example
+Using qemu, let's set our VM's hardware with 4 NUMA nodes, each with 4cpus of 4,2,1 and 1Gb
+ of memory: \
+```
+qemu-system-x86_64 -hda mydisk.img -m 8G \
+        -accel kvm \
+       -smp cpus=16 \
+       -object memory-backend-ram,size=4G,id=ram0 \
+       -object memory-backend-ram,size=2G,id=ram1 \
+       -object memory-backend-ram,size=1G,id=ram2 \
+       -object memory-backend-ram,size=1G,id=ram3 \
+       -numa node,nodeid=0,memdev=ram0,cpus=0-3 \
+       -numa node,nodeid=1,memdev=ram1,cpus=4-7 \
+       -numa node,nodeid=2,memdev=ram2,cpus=8-11 \
+       -numa node,nodeid=3,memdev=ram3,cpus=12-15 \
+```
+
