@@ -280,7 +280,7 @@ qemu-system-x86_64 \
   -device pxb-cxl,numa_node=0,bus_nr=12,bus=pcie.0,id=cxl.1 \
   -device cxl-rp,port=0,bus=cxl.1,id=root_port13,chassis=0,slot=2 \
   -device cxl-type3,bus=root_port13,volatile-memdev=vmem0,id=cxl-vmem0 \
-  -device cxl-rp,port=0,bus=cxl.2,id=root_port14,chassis=1,slot=2 \
+  -device cxl-rp,port=0,bus=cxl.1,id=root_port14,chassis=1,slot=2 \
   -device cxl-type3,bus=root_port14,volatile-memdev=vmem1,id=cxl-vmem1 \
   -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G
 ```
