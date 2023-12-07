@@ -395,7 +395,7 @@ It's possible to interleave regions across multiple devices, very easily when on
 
 This configuration will interleave the first FWM between buses cxl.1 and cxl.2 with granularity 8k:
 ```
--M cxl-fmw.0.targets.0=cxl.1,cxl-fwm.0.targets.1=cxl.2,cxl-fmw.0.size=4G,cxl-fmw.0.interleave-granularity=8k
+-M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.targets.1=cxl.2,cxl-fmw.0.size=4G,cxl-fmw.0.interleave-granularity=8k
 ```
 
 ### Using CXL devices on Linux
