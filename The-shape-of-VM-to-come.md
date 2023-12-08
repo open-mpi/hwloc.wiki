@@ -59,6 +59,7 @@ qemu-system-x86_64 -hda mydisk.img -m 8G \
        -numa node,nodeid=3,memdev=ram3,cpus=12-15 \
 ```
 ## Add an nvdimm node 
+```
 qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -device e1000,netdev=net0,mac=52:54:00:12:34:56 -netdev user,id=net0,hostfwd=tcp::10022-:22 \
         -machine pc,nvdimm=on \
@@ -75,4 +76,55 @@ qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -numa node,nodeid=2,memdev=ram2,cpus=8-11 \
         -numa node,nodeid=3,memdev=ram3,cpus=12-15 \
         -numa node,nodeid=4
-~                                 
+```
+By running the command: ```ndctl list -NRD``` we can list the active and enabled nvdimm devices: 
+```
+{
+  "dimms":[
+    {
+      "dev":"nmem0",
+      "id":"8680-56341200",
+      "handle":1,
+      "phys_id":0
+    }
+  ],
+  "regions":[
+    {
+      "dev":"region0",
+      "size":1073741824,
+      "align":16777216,
+      "available_size":0,
+      "max_available_extent":0,
+      "type":"pmem",
+      "mappings":[
+        {
+          "dimm":"nmem0",
+          "offset":0,
+          "length":1073741824,
+          "position":0
+        }
+      ],
+      "persistence_domain":"unknown",
+      "namespaces":[
+        {
+          "dev":"namespace0.0",
+          "mode":"raw",
+          "size":1073741824,
+          "sector_size":512,
+          "blockdev":"pmem0"
+        }
+      ]
+    }
+  ]
+}
+```
+By defaults, the namespaceX.Y (here namespace0.0) is set as a raw mode. Which means, the nvdimm device acts as a memory disk not supporting dax. We need to disable the namespace, create a new one and finally set mode to devdax with following commands:
+```
+sudo ndctl disable-namespace namespace0.0
+```
+```
+sudo ndctl create-namespace -m devdax
+```
+```
+sudo daxctl reconfigure-device -m system-ram all --force
+```
