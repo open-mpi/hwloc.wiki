@@ -58,4 +58,21 @@ qemu-system-x86_64 -hda mydisk.img -m 8G \
        -numa node,nodeid=2,memdev=ram2,cpus=8-11 \
        -numa node,nodeid=3,memdev=ram3,cpus=12-15 \
 ```
-
+## Add an nvdimm node 
+qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
+        -device e1000,netdev=net0,mac=52:54:00:12:34:56 -netdev user,id=net0,hostfwd=tcp::10022-:22 \
+        -machine pc,nvdimm=on \
+        -m 8G,slots=1,maxmem=9G \
+        -smp cpus=16 \
+        -object memory-backend-ram,size=4G,id=ram0 \
+        -object memory-backend-ram,size=2G,id=ram1 \
+        -object memory-backend-ram,size=1G,id=ram2 \
+        -object memory-backend-ram,size=1G,id=ram3 \
+        -device nvdimm,id=nvdimm1,memdev=nvdimm1,unarmed=off,node=4 \
+        -object memory-backend-file,id=nvdimm1,share=on,mem-path=img/nvdimm.img,size=1G \
+        -numa node,nodeid=0,memdev=ram0,cpus=0-3 \
+        -numa node,nodeid=1,memdev=ram1,cpus=4-7 \
+        -numa node,nodeid=2,memdev=ram2,cpus=8-11 \
+        -numa node,nodeid=3,memdev=ram3,cpus=12-15 \
+        -numa node,nodeid=4
+~                                 
