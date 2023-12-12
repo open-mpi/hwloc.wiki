@@ -172,6 +172,9 @@ Node 4 is now congired as dax:
 }
 ```
 ## CXL
+To be sure, ewe work with latest linux kernel: 6.7.0-rc3+
+
+### Persistent memory example
 First we need a CXL hostbridge (Pci EXtended Bridge, i.e, pxb-cxl "cxl.1"), then we attach a root-port (cxl-rp "root_port13" here), then a Type 3 device. \
 In this case it is a pmem device so it needs two "memory-backend-file" objects, one for the memory ("pmem0" here) and one for its label storage area (LSA, i.e "cxl-lsa0"). Finally we need a Fixed Memory Window (FMW, i.e, cxl-fwm) to map that memory in the host:
 ```
@@ -190,3 +193,138 @@ qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -device cxl-type3,bus=root_port13,persistent-memdev=pmem0,lsa=cxl-lsa0,id=cxl-pmem0 \
         -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G
 ```
+Lets build with 2 sockets. Each socket has 2 cpus and 2 cxl devices, 1 switch. \
+We need a PXB per socket with 2 RP per socket. A switch is installed on each socket. We need to set 1 upstream port per socket and 2 downstream ports per sockets. Both pxb set as upstream port for the switch, have to attached on slot 0. Hence, we need to distinguish chassis from each other numa nodes.
+In this case it is a vmem device so it needs two "memory-backend-ram" objects. Finally we set 2 Fixed Memory Window to map both memory in the host:
+```
+qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
+        -machine q35,nvdimm=on,cxl=on \
+        -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
+        -netdev user,id=net0,hostfwd=tcp::10022-:22 \
+        -m 2G,slots=8,maxmem=10G \
+        -smp cpus=4,cores=2,sockets=2 \
+        -object memory-backend-ram,size=1G,id=ram0 \
+        -object memory-backend-ram,size=1G,id=ram1 \
+        -object memory-backend-ram,id=cxl-mem0,share=on,size=256M \
+        -object memory-backend-ram,id=cxl-mem1,share=on,size=256M \
+        -object memory-backend-ram,id=cxl-mem2,share=on,size=256M \
+        -object memory-backend-ram,id=cxl-mem3,share=on,size=256M \
+        -numa node,nodeid=0,cpus=0-1,memdev=ram0 \
+        -numa node,nodeid=1,cpus=2-3,memdev=ram1 \
+        -device pxb-cxl,numa_node=0,bus_nr=24,bus=pcie.0,id=pxb-cxl.1 \
+        -device pxb-cxl,numa_node=1,bus_nr=32,bus=pcie.0,id=pxb-cxl.2 \
+        -device cxl-rp,port=0,bus=pxb-cxl.1,id=root_port1,chassis=0,slot=0 \
+        -device cxl-rp,port=1,bus=pxb-cxl.1,id=root_port2,chassis=0,slot=1 \
+        -device cxl-rp,port=2,bus=pxb-cxl.2,id=root_port3,chassis=1,slot=0 \
+        -device cxl-rp,port=3,bus=pxb-cxl.2,id=root_port4,chassis=1,slot=2 \
+        -device cxl-upstream,bus=root_port1,id=us0 \
+        -device cxl-upstream,bus=root_port3,id=us1 \
+        -device cxl-downstream,port=0,bus=us0,id=swport0,chassis=0,slot=3 \
+        -device cxl-type3,bus=swport0,volatile-memdev=cxl-mem0,id=cxl-vmem0 \
+        -device cxl-downstream,port=1,bus=us0,id=swport1,chassis=0,slot=4 \
+        -device cxl-type3,bus=swport1,volatile-memdev=cxl-mem1,id=cxl-vmem1 \
+        -device cxl-downstream,port=2,bus=us1,id=swport2,chassis=1,slot=5 \
+        -device cxl-type3,bus=swport2,volatile-memdev=cxl-mem2,id=cxl-vmem2 \
+        -device cxl-downstream,port=3,bus=us1,id=swport3,chassis=1,slot=6 \
+        -device cxl-type3,bus=swport3,volatile-memdev=cxl-mem3,id=cxl-vmem3 \
+        -M cxl-fmw.0.targets.0=pxb-cxl.1,cxl-fmw.0.size=4G,cxl-fmw.1.targets.0=pxb-cxl.2,cxl-fmw.1.size=4G
+```
+Here, we selected root_port1 and root_port3 to be plugged on slot 0 on chassis 0 and chassis 1 respectively. bus_nr of PXBs may lead to error messages because they may be already used. Just change them to another value. \
+From the vm, list cxl memory devices with `cxl list -M` : 
+```
+[
+  {
+    "memdev":"mem1",
+    "ram_size":268435456,
+    "serial":0,
+    "numa_node":1,
+    "host":"0000:23:00.0"
+  },
+  {
+    "memdev":"mem0",
+    "ram_size":268435456,
+    "serial":0,
+    "numa_node":1,
+    "host":"0000:24:00.0"
+  },
+  {
+    "memdev":"mem2",
+    "ram_size":268435456,
+    "serial":0,
+    "numa_node":0,
+    "host":"0000:1b:00.0"
+  },
+  {
+    "memdev":"mem3",
+    "ram_size":268435456,
+    "serial":0,
+    "numa_node":0,
+    "host":"0000:1c:00.0"
+  }
+]
+```
+We can list decoders available with `cxl list -D`: 
+```
+[
+  {
+    "root decoders":[
+      {
+        "decoder":"decoder0.0",
+        "size":4294967296,
+        "interleave_ways":1,
+        "max_available_extent":-17985175553,
+        "pmem_capable":true,
+        "volatile_capable":true,
+        "accelmem_capable":true,
+        "nr_targets":1
+      },
+      {
+        "decoder":"decoder0.1",
+        "size":4294967296,
+        "interleave_ways":1,
+        "max_available_extent":-22280142849,
+        "pmem_capable":true,
+        "volatile_capable":true,
+        "accelmem_capable":true,
+        "nr_targets":1
+      }
+    ]
+  }
+]
+```
+We assemble a cxl region with the `cxl list create-region` command. We need to select the decoder where the region will be created under and containing cxl devices. Below, we first assemble mem1 and mem0 located under decoder0.1, with a 2 way interleaving:
+```
+sudo cxl create-region -m -d decoder0.1 -t ram -w 2 mem1 mem0
+```
+And we assemble with decoder 0.0 mem2 and mem3 with 1 way interleaving
+```
+sudo cxl create-region -m -d decoder0.0 -t ram -w 1 mem2
+sudo cxl create-region -m -d decoder0.0 -t ram -w 1 mem3
+```
+We can see they are now availble with command: `daxctl list`
+```
+[
+  {
+    "chardev":"dax1.0",
+    "size":268435456,
+    "target_node":3,
+    "align":2097152,
+    "mode":"system-ram"
+  },
+  {
+    "chardev":"dax3.0",
+    "size":268435456,
+    "target_node":3,
+    "align":2097152,
+    "mode":"system-ram"
+  },
+  {
+    "chardev":"dax0.0",
+    "size":536870912,
+    "target_node":2,
+    "align":2097152,
+    "mode":"system-ram"
+  }
+]
+```
+New DAX device should appear under /sys/bus/dax/devices. By default, new NUMA nodes appear offline. Run `daxctl online-memory all` to make them online.
