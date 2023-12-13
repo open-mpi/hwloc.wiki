@@ -331,8 +331,9 @@ New DAX device should appear under /sys/bus/dax/devices. By default, new NUMA no
 
 A last example, with 4 sockets, one socket with only cpus, one with cxl pmem device, one with 2 cxl 2-way interleaved, one with 2 cxl 1-way interleaved:
 Note that the line with bus id=24 is highlighted.
-```
+
 <pre>
+```
 qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -machine q35,nvdimm=on,cxl=on \
         -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
@@ -372,10 +373,16 @@ qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -device cxl-downstream,port=3,bus=us1,id=swport3,chassis=1,slot=10 \
         -device cxl-type3,bus=swport3,volatile-memdev=cxl-mem3,id=cxl-vmem3 \
         -device cxl-type3,bus=root_port5,persistent-memdev=cxl-mem4,lsa=cxl-lsa4,id=cxl-pmem0 \
-        -M cxl-fmw.0.targets.0=pxb-cxl.1,cxl-fmw.0.size=4G,cxl-fmw.1.targets.0=pxb-cxl.2,cxl-fmw.1.size=4G,cxl-fmw.2.targets.0=pxb-cxl.3,cxl-fmw.2.size=512M
-<pre>
+        -M cxl-fmw.0.targets.0=pxb-cxl.1,cxl-fmw.0.size=4G,cxl-fmw.1.targets.0=pxb-cxl.2,cxl-fmw.1.size=4G,cxl-fmw.2.targets.0=pxb-cxl.3,
+           cxl-fmw.2.size=512M
 ```
-TIP: How to identify which decoder corresponds to which device. When listing with `cxl list -Dv`, (see highlighted lines below), identify the id. It corresponds to the bus number attached to a node. From our previous qemu script, the line highlighted showed, that `bus_nr=24` corresponds to our `numa_node=0` 
+<pre>
+
+TIP: How to identify which decoder corresponds to which device. \
+When listing with `cxl list -Dv`, (see highlighted lines below), identify the id. 
+It corresponds to the bus number attached to a node. 
+From our previous qemu script, the line highlighted showed, that `bus_nr=24` corresponds to our `numa_node=0` 
+
 <pre>
 ```
 "decoders:root0":[
@@ -483,6 +490,7 @@ Then we finalize the configuration:
 sudo cxl create-region -m -t ram -d decoder0.1 -w2 mem3 mem2
 sudo cxl create-region -m -t pmem -d decoder0.2 mem0
 sudo ndctl create-namespace -t pmem -m devdax -r region2 -f
-sudo daxctl reconfigure-device -m system-ram all --force
+sudo daxctl online-memory all
+sudo daxctl reconfigure-device -m system-ram dax2.0 --force
 ```
 We oberved error messages like: failed to create namespace: No space left on device after running the namespace creation. To encounter this issue, erase files declared in the mem-path argument (usually /tmp/ ) of your qemu script, reboot the vm. 
