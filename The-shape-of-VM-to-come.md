@@ -194,8 +194,8 @@ qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G
 ```
 Lets build with 2 sockets. Each socket has 2 cpus and 2 cxl devices, 1 switch. \
-We need a PXB per socket with 2 RP per socket. A switch is installed on each socket. We need to set 1 upstream port per socket and 2 downstream ports per sockets. Both pxb set as upstream port for the switch, have to attached on slot 0. Hence, we need to distinguish chassis from each other numa nodes.
-In this case it is a vmem device so it needs two "memory-backend-ram" objects. Finally we set 2 Fixed Memory Window to map both memory in the host:
+We need a PXB per socket with 2 RP per socket. A switch is installed on each socket. We need to set 1 upstream port per socket and 2 downstream ports per sockets. Both pxb set as upstream port for the switch, have to be attached on slot 0. Hence, we need to distinguish chassis from each other numa nodes.
+In this case it is a vmem device so it needs two "memory-backend-ram" objects per socket. Finally we set 2 Fixed Memory Window to map both memory in the host:
 ```
 qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -machine q35,nvdimm=on,cxl=on \
@@ -301,7 +301,7 @@ And we assemble with decoder 0.0 mem2 and mem3 with 1 way interleaving
 sudo cxl create-region -m -d decoder0.0 -t ram -w 1 mem2
 sudo cxl create-region -m -d decoder0.0 -t ram -w 1 mem3
 ```
-We can see they are now availble with command: `daxctl list`
+We can see they are now available with command: `daxctl list`
 ```
 [
   {
