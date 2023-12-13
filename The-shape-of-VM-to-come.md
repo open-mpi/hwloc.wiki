@@ -193,6 +193,14 @@ qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -device cxl-type3,bus=root_port13,persistent-memdev=pmem0,lsa=cxl-lsa0,id=cxl-pmem0 \
         -M cxl-fmw.0.targets.0=cxl.1,cxl-fmw.0.size=4G
 ```
+We need to create the region using cxl create-region and make it available as nvm numa node:
+```
+sudo cxl create-region -m -d decoder0.0 -t pmem mem0
+sudo daxctl reconfigure-device -m system-ram dax0.0 --force
+
+```
+### volatile memory example, with interleaving and switch
+
 Lets build with 2 sockets. Each socket has 2 cpus and 2 cxl devices, 1 switch. \
 We need a PXB per socket with 2 RP per socket. A switch is installed on each socket. We need to set 1 upstream port per socket and 2 downstream ports per sockets. Both pxb set as upstream port for the switch, have to be attached on slot 0. Hence, we need to distinguish chassis from each other numa nodes.
 In this case it is a vmem device so it needs two "memory-backend-ram" objects per socket. Finally we set 2 Fixed Memory Window to map both memory in the host:
@@ -329,10 +337,9 @@ We can see they are now available with command: `daxctl list`
 ```
 New DAX device should appear under /sys/bus/dax/devices. By default, new NUMA nodes appear offline. Run `daxctl online-memory all` to make them online. \
 
-A last example, with 4 sockets, one socket with only cpus, one with cxl pmem device, one with 2 cxl 2-way interleaved, one with 2 cxl 1-way interleaved:
-Note that the line with bus id=24 is highlighted.
+### Both pmem and vmem
+Lets build a vm with 4 sockets, one socket with only cpus, one with cxl pmem device, one with 2 cxl 2-way interleaved, one with 2 cxl 1-way interleaved
 
-<pre>
 ```
 qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -machine q35,nvdimm=on,cxl=on \
@@ -354,7 +361,7 @@ qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -numa node,nodeid=1,cpus=2-3,memdev=ram1 \
         -numa node,nodeid=2,cpus=4-5,memdev=ram2 \
         -numa node,nodeid=3,cpus=6-7,memdev=ram3 \
-        <b>-device pxb-cxl,numa_node=0,bus_nr=24,bus=pcie.0,id=pxb-cxl.1 </b>\
+        -device pxb-cxl,numa_node=0,bus_nr=24,bus=pcie.0,id=pxb-cxl.1 \
         -device pxb-cxl,numa_node=1,bus_nr=32,bus=pcie.0,id=pxb-cxl.2 \
         -device pxb-cxl,numa_node=3,bus_nr=40,bus=pcie.0,id=pxb-cxl.3 \
         -device cxl-rp,port=0,bus=pxb-cxl.1,id=root_port1,chassis=0,slot=0 \
@@ -376,18 +383,15 @@ qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
         -M cxl-fmw.0.targets.0=pxb-cxl.1,cxl-fmw.0.size=4G,cxl-fmw.1.targets.0=pxb-cxl.2,cxl-fmw.1.size=4G,cxl-fmw.2.targets.0=pxb-cxl.3,
            cxl-fmw.2.size=512M
 ```
-<pre>
-
 TIP: How to identify which decoder corresponds to which device. \
-When listing with `cxl list -Dv`, (see highlighted lines below), identify the id. 
+When listing with `cxl list -Dv`, identify the id. Here the decoder0.0 corresponds to the id=24.
 It corresponds to the bus number attached to a node. 
-From our previous qemu script, the line highlighted showed, that `bus_nr=24` corresponds to our `numa_node=0` 
+From our previous qemu script, the `bus_nr=24` corresponds to our `numa_node=0` 
 
-<pre>
 ```
 "decoders:root0":[
       {
-        <b>"decoder":"decoder0.0",</b>
+        "decoder":"decoder0.0",
         "size":4294967296,
         "interleave_ways":1,
         "max_available_extent":4294967296,
@@ -400,7 +404,7 @@ From our previous qemu script, the line highlighted showed, that `bus_nr=24` cor
             "target":"pci0000:18",
             "alias":"ACPI0016:02",
             "position":0,
-            <b>"id":24</b>
+            "id":24
           }
         ]
       },
@@ -418,7 +422,7 @@ From our previous qemu script, the line highlighted showed, that `bus_nr=24` cor
             "target":"pci0000:20",
             "alias":"ACPI0016:01",
             "position":0,
-            <b>"id":32</b>
+            "id":32
           }
         ]
       },
@@ -437,11 +441,10 @@ From our previous qemu script, the line highlighted showed, that `bus_nr=24` cor
             "target":"pci0000:28",
             "alias":"ACPI0016:00",
             "position":0,
-            <b>"id":40</b>
+            "id":40
           }
         ]
 ```
-<pre>
 Lets select the id 24. It is attached to the decoder0.0. To identify which memory device is below that decoder, run `cxl list -M`:
 ```
 [
@@ -485,12 +488,21 @@ Lets select the id 24. It is attached to the decoder0.0. To identify which memor
 We can see that in the numa_node 0, mem1 and mem4 are located. \
 So we can run: `sudo cxl create-region -m -t ram -d decoder0.0 -w2 mem4 mem1`
 without doubt whether it is the right decoder with the rights memory devices.
-Then we finalize the configuration:
+Then we finalize the configuration with one way interleaving:
 ```
-sudo cxl create-region -m -t ram -d decoder0.1 -w2 mem3 mem2
+sudo cxl create-region -m -t ram -d decoder0.1 -w1 mem3
+sudo cxl create-region -m -t ram -d decoder0.1 -w1 mem2
+
+```
+
+The region with persistent memory:
+```
 sudo cxl create-region -m -t pmem -d decoder0.2 mem0
 sudo ndctl create-namespace -t pmem -m devdax -r region2 -f
+```
+And finally online all devices:
+```
 sudo daxctl online-memory all
 sudo daxctl reconfigure-device -m system-ram dax2.0 --force
 ```
-We oberved error messages like: failed to create namespace: No space left on device after running the namespace creation. To encounter this issue, erase files declared in the mem-path argument (usually /tmp/ ) of your qemu script, reboot the vm. 
+We oberved error messages like: `failed to create namespace: No space left on device ` after running the namespace creation. To encounter this issue, erase files declared in the mem-path argument (usually /tmp/ ) of your qemu script, reboot the vm. 
