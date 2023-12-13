@@ -475,5 +475,14 @@ Lets select the id 24. It is attached to the decoder0.0. To identify which memor
   }
 ]
 ```
-We can see that in the numa_node 0, mem1 and mem4 are located. So we can run: `sudo cxl create-region -m -t ram -d decoder0.0 -w2 mem4 mem1`
+We can see that in the numa_node 0, mem1 and mem4 are located. \
+So we can run: `sudo cxl create-region -m -t ram -d decoder0.0 -w2 mem4 mem1`
 without doubt whether it is the right decoder with the rights memory devices.
+Then we finalize the configuration:
+```
+sudo cxl create-region -m -t ram -d decoder0.1 -w2 mem3 mem2
+sudo cxl create-region -m -t pmem -d decoder0.2 mem0
+sudo ndctl create-namespace -t pmem -m devdax -r region2 -f
+sudo daxctl reconfigure-device -m system-ram all --force
+```
+We oberved error messages like: failed to create namespace: No space left on device after running the namespace creation. To encounter this issue, erase files declared in the mem-path argument (usually /tmp/ ) of your qemu script, reboot the vm. 
