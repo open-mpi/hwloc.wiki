@@ -327,4 +327,153 @@ We can see they are now availble with command: `daxctl list`
   }
 ]
 ```
-New DAX device should appear under /sys/bus/dax/devices. By default, new NUMA nodes appear offline. Run `daxctl online-memory all` to make them online.
+New DAX device should appear under /sys/bus/dax/devices. By default, new NUMA nodes appear offline. Run `daxctl online-memory all` to make them online. \
+
+A last example, with 4 sockets, one socket with only cpus, one with cxl pmem device, one with 2 cxl 2-way interleaved, one with 2 cxl 1-way interleaved:
+Note that the line with bus id=24 is highlighted.
+```
+<pre>
+qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
+        -machine q35,nvdimm=on,cxl=on \
+        -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
+        -netdev user,id=net0,hostfwd=tcp::10022-:22 \
+        -m 4G,slots=8,maxmem=10G \
+        -smp cpus=8,cores=2,sockets=4 \
+        -object memory-backend-ram,size=1G,id=ram0 \
+        -object memory-backend-ram,size=1G,id=ram1 \
+        -object memory-backend-ram,size=1G,id=ram2 \
+        -object memory-backend-ram,size=1G,id=ram3 \
+        -object memory-backend-ram,id=cxl-mem0,share=on,size=256M \
+        -object memory-backend-ram,id=cxl-mem1,share=on,size=256M \
+        -object memory-backend-ram,id=cxl-mem2,share=on,size=256M \
+        -object memory-backend-ram,id=cxl-mem3,share=on,size=256M \
+        -object memory-backend-file,id=cxl-mem4,share=on,mem-path=/tmp/cxltest.raw,size=256M \
+        -object memory-backend-file,id=cxl-lsa4,share=on,mem-path=/tmp/lsa.raw,size=256M \
+        -numa node,nodeid=0,cpus=0-1,memdev=ram0 \
+        -numa node,nodeid=1,cpus=2-3,memdev=ram1 \
+        -numa node,nodeid=2,cpus=4-5,memdev=ram2 \
+        -numa node,nodeid=3,cpus=6-7,memdev=ram3 \
+        <b>-device pxb-cxl,numa_node=0,bus_nr=24,bus=pcie.0,id=pxb-cxl.1 </b>\
+        -device pxb-cxl,numa_node=1,bus_nr=32,bus=pcie.0,id=pxb-cxl.2 \
+        -device pxb-cxl,numa_node=3,bus_nr=40,bus=pcie.0,id=pxb-cxl.3 \
+        -device cxl-rp,port=0,bus=pxb-cxl.1,id=root_port1,chassis=0,slot=0 \
+        -device cxl-rp,port=1,bus=pxb-cxl.1,id=root_port2,chassis=0,slot=3 \
+        -device cxl-rp,port=2,bus=pxb-cxl.2,id=root_port3,chassis=1,slot=0 \
+        -device cxl-rp,port=3,bus=pxb-cxl.2,id=root_port4,chassis=1,slot=5 \
+        -device cxl-rp,port=0,bus=pxb-cxl.3,id=root_port5,chassis=2,slot=0 \
+        -device cxl-upstream,bus=root_port1,id=us0 \
+        -device cxl-upstream,bus=root_port3,id=us1 \
+        -device cxl-downstream,port=0,bus=us0,id=swport0,chassis=0,slot=7 \
+        -device cxl-type3,bus=swport0,volatile-memdev=cxl-mem0,id=cxl-vmem0 \
+        -device cxl-downstream,port=1,bus=us0,id=swport1,chassis=0,slot=8 \
+        -device cxl-type3,bus=swport1,volatile-memdev=cxl-mem1,id=cxl-vmem1 \
+        -device cxl-downstream,port=2,bus=us1,id=swport2,chassis=1,slot=9 \
+        -device cxl-type3,bus=swport2,volatile-memdev=cxl-mem2,id=cxl-vmem2 \
+        -device cxl-downstream,port=3,bus=us1,id=swport3,chassis=1,slot=10 \
+        -device cxl-type3,bus=swport3,volatile-memdev=cxl-mem3,id=cxl-vmem3 \
+        -device cxl-type3,bus=root_port5,persistent-memdev=cxl-mem4,lsa=cxl-lsa4,id=cxl-pmem0 \
+        -M cxl-fmw.0.targets.0=pxb-cxl.1,cxl-fmw.0.size=4G,cxl-fmw.1.targets.0=pxb-cxl.2,cxl-fmw.1.size=4G,cxl-fmw.2.targets.0=pxb-cxl.3,cxl-fmw.2.size=512M
+<pre>
+```
+TIP: How to identify which decoder corresponds to which device. When listing with `cxl list -Dv`, (see highlighted lines below), identify the id. It corresponds to the bus number attached to a node. From our previous qemu script, the line highlighted showed, that `bus_nr=24` corresponds to our `numa_node=0` 
+<pre>
+```
+"decoders:root0":[
+      {
+        <b>"decoder":"decoder0.0",</b>
+        "size":4294967296,
+        "interleave_ways":1,
+        "max_available_extent":4294967296,
+        "pmem_capable":true,
+        "volatile_capable":true,
+        "accelmem_capable":true,
+        "nr_targets":1,
+        "targets":[
+          {
+            "target":"pci0000:18",
+            "alias":"ACPI0016:02",
+            "position":0,
+            <b>"id":24</b>
+          }
+        ]
+      },
+      {
+        "decoder":"decoder0.1",
+        "size":4294967296,
+        "interleave_ways":1,
+        "max_available_extent":4294967296,
+        "pmem_capable":true,
+        "volatile_capable":true,
+        "accelmem_capable":true,
+        "nr_targets":1,
+        "targets":[
+          {
+            "target":"pci0000:20",
+            "alias":"ACPI0016:01",
+            "position":0,
+            <b>"id":32</b>
+          }
+        ]
+      },
+      {
+{
+        "decoder":"decoder0.2",
+        "size":536870912,
+        "interleave_ways":1,
+        "max_available_extent":536870912,
+        "pmem_capable":true,
+        "volatile_capable":true,
+        "accelmem_capable":true,
+        "nr_targets":1,
+        "targets":[
+          {
+            "target":"pci0000:28",
+            "alias":"ACPI0016:00",
+            "position":0,
+            <b>"id":40</b>
+          }
+        ]
+```
+<pre>
+Lets select the id 24. It is attached to the decoder0.0. To identify which memory device is below that decoder, run `cxl list -M`:
+```
+[
+  {
+    "memdev":"mem0",
+    "pmem_size":268435456,
+    "serial":0,
+    "numa_node":3,
+    "host":"0000:29:00.0"
+  },
+  {
+    "memdev":"mem1",
+    "ram_size":268435456,
+    "serial":0,
+    "numa_node":0,
+    "host":"0000:1b:00.0"
+  },
+  {
+    "memdev":"mem4",
+    "ram_size":268435456,
+    "serial":0,
+    "numa_node":0,
+    "host":"0000:1c:00.0"
+  },
+  {
+    "memdev":"mem3",
+    "ram_size":268435456,
+    "serial":0,
+    "numa_node":1,
+    "host":"0000:23:00.0"
+  },
+  {
+    "memdev":"mem2",
+    "ram_size":268435456,
+    "serial":0,
+    "numa_node":1,
+    "host":"0000:24:00.0"
+  }
+]
+```
+We can see that in the numa_node 0, mem1 and mem4 are located. So we can run: `sudo cxl create-region -m -t ram -d decoder0.0 -w2 mem4 mem1`
+without doubt whether it is the right decoder with the rights memory devices.
