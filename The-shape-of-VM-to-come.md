@@ -16,7 +16,7 @@ Get an image of debian12.2.0 we want to boot on as a virtual machine: \
 ``` wget https://www.debian.org/distrib/netinst/debian-12.2.0-amd64-netinst.iso . ```
 
 Create a disk image (qcow2 format) where the vm will store \
-```qemu-img create -f format qcow2 mydisk.img 20G```
+```qemu-img create -f qcow2 mydisk.img 20G```
 
 Install the vm running on debian with qemu:
 ```
