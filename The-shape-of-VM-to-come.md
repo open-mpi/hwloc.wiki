@@ -44,13 +44,17 @@ sudo reboot
 
 ## Snapshot of an Image
 Before going further, we can save our `mydisk.img` as snapshots thanks to `qcow2` format:
-``` qemu-img create -f qcow2 -b mydisk.img -F qcow2 snapshot.img ``` 
+``` 
+qemu-img create -f qcow2 -b mydisk.img -F qcow2 snapshot.img
+``` 
 'mydisk.img' should not be modified anymore, because, any change could corrupt snapshots. 
+
+# Set some architecture features using qemu
 
 Using qemu, let's set our VM's hardware with 4 NUMA nodes, each with 4cpus of 4,2,1 and 1Gb
  of memory: \
 ```
-qemu-system-x86_64 -hda mydisk.img -m 8G \
+qemu-system-x86_64 -hda snapshot.img -m 8G \
         -accel kvm \
        -smp cpus=16 \
        -object memory-backend-ram,size=4G,id=ram0 \
@@ -64,7 +68,7 @@ qemu-system-x86_64 -hda mydisk.img -m 8G \
 ```
 ## Add an nvdimm node 
 ```
-qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
+qemu-system-x86_64 -hda img/snapshot.img -accel kvm \
         -device e1000,netdev=net0,mac=52:54:00:12:34:56 -netdev user,id=net0,hostfwd=tcp::10022-:22 \
         -machine pc,nvdimm=on \
         -m 8G,slots=1,maxmem=9G \
@@ -182,7 +186,7 @@ To be sure, ewe work with latest linux kernel: 6.7.0-rc3+
 First we need a CXL hostbridge (Pci EXtended Bridge, i.e, pxb-cxl "cxl.1"), then we attach a root-port (cxl-rp "root_port13" here), then a Type 3 device. \
 In this case it is a pmem device so it needs two "memory-backend-file" objects, one for the memory ("pmem0" here) and one for its label storage area (LSA, i.e "cxl-lsa0"). Finally we need a Fixed Memory Window (FMW, i.e, cxl-fwm) to map that memory in the host:
 ```
-qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
+qemu-system-x86_64 -hda img/snapshot.img -accel kvm \
         -machine q35,nvdimm=on,cxl=on \
         -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
         -netdev user,id=net0,hostfwd=tcp::10022-:22 \
@@ -209,7 +213,7 @@ Lets build with 2 sockets. Each socket has 2 cpus and 2 cxl devices, 1 switch. \
 We need a PXB per socket with 2 RP per socket. A switch is installed on each socket. We need to set 1 upstream port per socket and 2 downstream ports per sockets. Both pxb set as upstream port for the switch, have to be attached on slot 0. Hence, we need to distinguish chassis from each other numa nodes.
 In this case it is a vmem device so it needs two "memory-backend-ram" objects per socket. Finally we set 2 Fixed Memory Window to map both memory in the host:
 ```
-qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
+qemu-system-x86_64 -hda img/snapshot.img -accel kvm \
         -machine q35,nvdimm=on,cxl=on \
         -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
         -netdev user,id=net0,hostfwd=tcp::10022-:22 \
@@ -345,7 +349,7 @@ New DAX device should appear under /sys/bus/dax/devices. By default, new NUMA no
 Lets build a vm with 4 sockets, one socket with only cpus, one with cxl pmem device, one with 2 cxl 2-way interleaved, one with 2 cxl 1-way interleaved
 
 ```
-qemu-system-x86_64 -hda img/mydisk.img -accel kvm \
+qemu-system-x86_64 -hda img/snapshot.img -accel kvm \
         -machine q35,nvdimm=on,cxl=on \
         -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
         -netdev user,id=net0,hostfwd=tcp::10022-:22 \
