@@ -41,8 +41,12 @@ Just in case, you can re-enable it with:
 systemctl set-default graphical.target
 sudo reboot
 ```
-# Set hardaware features
-## A simple example
+
+## Snapshot of an Image
+Before going further, we can save our `mydisk.img` as snapshots thanks to `qcow2` format:
+``` qemu-img create -f qcow2 -b mydisk.img -F qcow2 snapshot.img ``` 
+'mydisk.img' should not be modified anymore, because, any change could corrupt snapshots. 
+
 Using qemu, let's set our VM's hardware with 4 NUMA nodes, each with 4cpus of 4,2,1 and 1Gb
  of memory: \
 ```
