@@ -92,7 +92,7 @@ commit these changes.
 Update the JenkinsFile using a different night time for scheduled extended builds.
 
 Back on the master branch, edit the VERSION file and ensure that it is now set
-to version A.(B+1) and its greek is set to something like "a1".
+to version A.(B+1) and its greek is set to something like "a1". You may to update codemeta.json too.
 
 Once everything is ready, push everything to github, as well as a tag on the new branch so that the nightly script (git describe) uses vA.B instead of dev as the basename.
 
