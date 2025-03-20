@@ -17,7 +17,7 @@ Date:   Fri Oct 14 17:01:46 2022 +0800
 
 # Single core instead of 4 on Hive Unmatched (riscv64)
 
-See #536
+See https://github.com/open-mpi/hwloc/issues/536
 
 **Fixed in Linux 6.1** in
 ```
