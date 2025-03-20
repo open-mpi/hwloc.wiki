@@ -4,6 +4,20 @@ Recent issues are listed first.
 
 These issues are usually related to the Linux kernel reporting invalid topology information, however sometimes it's rather a BIOS/firmware bug.
 
+# Invalid L3 on Azure AMD Instances
+
+Initially reported in https://github.com/open-mpi/ompi/issues/13143
+
+L3 is shared by 8-core CCX on Zen4, but Azure HBv4 176-core instances report a single L3 per NUMA node (and its size isn't the accumulated size of all actual L3). According to https://learn.microsoft.com/en-us/azure/virtual-machines/hbv4-series-overview (which contains lstopo of all HBv4 instances), the problem only occurs on 176-core instances.
+
+According to lstopo in https://learn.microsoft.com/en-us/azure/virtual-machines/hbv3-series-overview the problem also exist there on instances using 60 cores out of 64 per socket.
+
+**Current understanding of the issue.**
+
+Azure keeps some physical cores on the side for management. When the number of remaining cores can be divided into the the number of L3/CCX, things work fine. When it does not (e.g. 88 cores for 12 CCX per socket on HBv4, 60 cores for 8 CCX on HBv3), the Azure hypervisor doesn't like being unable to split those cores evenly between CCX/L3, hence it just creates a single L3. And it keeps the L3 size of a physical L3. On a Epyc 9V33X CPU with 1152MB L3, there are 12 96MB-L3, but only 96MB is exposed (one for each NUMA).
+
+This is a Azure bug, reported without any reply yet.
+
 # Single packages with 2 modules exposed as 2 packages on AlderLake-N
 
 **Fixed in Linux 6.1** in
