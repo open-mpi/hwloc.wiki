@@ -1,0 +1,1 @@
+This page replaces the former [[Linux-kernel-bugs]] since these issues aren't all Linux specific.
