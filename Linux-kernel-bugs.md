@@ -1,2 +1,2 @@
-These issues got moved to [[Topology-bugs]].
+These issues got moved to [[Topology-issues]].
 
