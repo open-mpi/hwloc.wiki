@@ -514,3 +514,46 @@ sudo daxctl online-memory all
 sudo daxctl reconfigure-device -m system-ram dax2.0 --force
 ```
 We oberved error messages like: `failed to create namespace: No space left on device ` after running the namespace creation. To encounter this issue, erase files declared in the mem-path argument (usually /tmp/ ) of your qemu script, reboot the vm. 
+
+# How to turn on, run scripts, turn off a vm automatically:
+The approach is to copy a rc.local script within the guest. So that when we turn on the vm, the rc.local would run things we want before halting. It means the rc.local is executed as root. A log.txt file is written and is transferred back to the host through scp.
+
+## Prepare for scp 
+Login to the guest, switch to root with ```su``` and run ```ssh-keygen```. Add the id_rsa.pub content to ```~/.ssh/authorized_keys``` 's host.
+From the guest, ssh to host( use ```ip address``` to get your host address), to pass the first attempt warning message.
+
+## Example of rc.local script
+```
+#!/bin/sh
+
+# Guest and Host share the same login.
+login=pclouzet
+ip_adress_of_host=192.168.134.40
+set -e
+
+cd /home/$login
+rm -rf archive*
+
+# Get hwloc, unzip
+wget https://ci.inria.fr/hwloc/job/basic/job/master/lastSuccessfulBuild/artifact/*zip*/archive.zip
+unzip archive.zip
+cd archive
+filename=$(ls hwloc*.tar.bz2)
+tar xf $filename
+hwloc_dir="${filename%*.tar.bz2}"
+cd $hwloc_dir
+
+# Manual Install
+./configure >> log.txt
+make >> log.txt
+
+# Test
+./utils/lstopo/lstopo-no-graphics >> log.txt
+
+# Copy log file and send it back to host
+cp log.txt /home/$login
+chown $login /home/$login/log.txt
+scp /home/$login/log.txt pclouzet@$ip_adress_of_host:/mnt/scratch/$login/qemu/scripts/hwloc_test
+# Shutdown guest
+halt 
+```
