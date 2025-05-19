@@ -557,3 +557,61 @@ scp /home/$login/log.txt pclouzet@$ip_adress_of_host:/mnt/scratch/$login/qemu/sc
 # Shutdown guest
 halt 
 ```
+## Embed rc.local to vm's image
+We use the ```virt-customize``` command:
+```virt-customize -a $your_img --copy-in rc.local:/etc/ ```
+Your image needs to be in qcow2 format.
+
+## Set up to have a no graphic vm
+According to their doc, a simple ```-nographic``` argument is enough not to have a window opening etc.
+For qemu yes, but we still need to modify the behavior of Grub, otherwise we'd be stuck.
+Edit as su the ```/etc/defaut/grub``` file and add these lines:
+```
+# If you change this file, run 'update-grub' afterwards to update
+# /boot/grub/grub.cfg.
+# For full documentation of the options in this file, see:
+#   info -f grub -n 'Simple configuration'
+
+# to skip the window of grub
+GRUB_GFXMODE=text
+# to boot automatically (idle otherwise)
+GRUB_DEFAULT=saved
+GRUB_SAVEDEFAULT=true
+
+# no time to waste
+GRUB_HIDDEN_TIMEOUT=0
+GRUB_TIMEOUT=0
+GRUB_CMDLINE_LINUX_DEFAULT="quiet"
+# to stay in the current terminal prompt
+GRUB_CMDLINE_LINUX="console=ttyS0"
+```
+
+Update the grub configuration file with the command ```update-grub```.
+
+## Run qemu 
+Here is an example:
+
+```
+#!/bin/bash
+echo "... Running qemu ..."
+qemu-system-x86_64 \
+        -hda /mnt/scratch/pclouzet/qemu/img/new_clean.img \
+        -device e1000,netdev=net0,mac=52:54:00:12:34:56 \
+        -netdev user,id=net0,hostfwd=tcp::10022-:22 \
+        -accel kvm \
+        -machine q35,nvdimm=on,cxl=off \
+        -m size=8G,slots=1,maxmem=9G \
+        -smp cpus=16 \
+        -object memory-backend-ram,size=4G,id=ram0 \
+        -object memory-backend-ram,size=2G,id=ram1 \
+        -object memory-backend-ram,size=1G,id=ram2 \
+        -object memory-backend-ram,size=1G,id=ram3 \
+        -numa node,nodeid=0,memdev=ram0,cpus=0-3 \
+        -numa node,nodeid=1,memdev=ram1,cpus=4-7 \
+        -numa node,nodeid=2,memdev=ram2,cpus=8-11 \
+        -numa node,nodeid=3,memdev=ram3,cpus=12-15 \
+        -object memory-backend-ram,size=1G,id=nvdimm0,share=on \
+        -device nvdimm,id=nvdimm0,memdev=nvdimm0,unarmed=off,node=4 \
+        -numa node,nodeid=4 \
+        -nographic
+```
