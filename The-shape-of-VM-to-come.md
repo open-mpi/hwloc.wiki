@@ -558,12 +558,12 @@ scp /home/$login/log.txt pclouzet@$ip_adress_of_host:/mnt/scratch/$login/qemu/sc
 halt 
 ```
 ## Embed rc.local to vm's image
-We use the ```virt-customize``` command:
+We use the ```virt-customize``` command to embed the rc.local script into the vm:
 ```virt-customize -a $your_img --copy-in rc.local:/etc/ ```
-Your image needs to be in qcow2 format.
+Your image needs to be in qcow2 format and the vm turned off.
 
 ## Set up to have a no graphic vm
-According to their doc, a simple ```-nographic``` argument is enough not to have a window opening etc.
+According to qemu's doc, a simple ```-nographic``` argument is enough not to have a window opening etc.
 For qemu yes, but we still need to modify the behavior of Grub, otherwise we'd be stuck.
 Edit as su the ```/etc/defaut/grub``` file and add these lines:
 ```
@@ -615,3 +615,4 @@ qemu-system-x86_64 \
         -numa node,nodeid=4 \
         -nographic
 ```
+To take back control of your terminal. Press ctrl + a + x
