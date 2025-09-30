@@ -19,9 +19,7 @@ Announces
 
 We usually announce the release to the following mailing lists:
 
-* hwloc-announce@open-mpi.org
-* linux-kernel@vger.kernel.org for major releases
-* users@lists.grid5000.fr for major releases
+* hwloc-announce@inria.fr
 
 Make a New Hwloc Release Series
 -------------------------------
@@ -49,13 +47,11 @@ master branch to make these versions work.  Once it's all working, commit the
 new version of make_dist_tarball with those version numbers back to
 the master branch.
 
-### API Version, etc.
+### API Version, ABI, etc.
 
 If the API has changed, increasing HWLOC_API_VERSION in hwloc.h is
 usually a good idea.  This should only be needed for major
 releases. Do it in master before branching.
-
-Also update HWLOC_VERSION* in contrib/windows/hwloc_config.h.
 
 If struct hwloc_topology has changed, or #define used inside it,
 or one of its children structures (internal distances, support, bitmap),
@@ -81,6 +77,12 @@ release series (e.g., "1.1").
 Once you make this branch, check it out and edit the VERSION file.
 Ensure that its VERSION numbers are set to A.B and the greek is set to
 something relevant (e.g., "a1" or "rc1").
+Then run `contrib/update-versions.sh` to propagate to other build systems (Windows, Android, etc).
+
+Update NEWS. If there are some pending changes in the NEWS of the previous stable series
+(e.g. NEWS about the future 2.12.3 that may never be release),
+but they won't be published before this new release series, you may want to
+copy paste them in the NEWS of the new release series (2.13).
 
 Set the .so library version to the appropriate value (see the Libtool
 documentation for instructions: [page
@@ -89,12 +91,12 @@ and [page
 2](http://www.gnu.org/software/libtool/manual/html_node/Updating-version-info.html#Updating-version-info). And
 commit these changes.
 
-Update the JenkinsFile using a different night time for scheduled extended builds.
+Update `contrib/ci.inria.fr/JenkinsFile` using a different night time for scheduled extended builds (reuse one from a deprecated release series).
 
 Back on the master branch, edit the VERSION file and ensure that it is now set
 to version A.(B+1) and its greek is set to something like "a1". You may to update codemeta.json too.
 
-Once everything is ready, push everything to github, as well as a tag on the new branch so that the nightly script (git describe) uses vA.B instead of dev as the basename.
+Once everything is ready, push everything to github, as well as a tag on the new branch so that the nightly script (git describe) uses `vA.B` instead of `dev` as the basename.
 
 ```sh
 $ git tag hwloc-A.B-branch vA.B
@@ -190,7 +192,7 @@ tarball).
 
 Check whether HWLOC_API_VERSION must be updated.
 
-Update HWLOC_VERSION* in contrib/windows/hwloc_config.h
+Update HWLOC_VERSION using `contrib/update-versions.sh`
 
 ### Make the Tarballs
 
@@ -297,3 +299,4 @@ Go to https://github.com/open-mpi/hwloc/releases and draft a new release:
 Android Release
 ---------------
 Some releases deserve an Android app update (both Play store and F-Droid).
+This is documented on a specific wiki.
