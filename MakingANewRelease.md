@@ -135,6 +135,12 @@ https://github.com/open-mpi/ompi-www/.
       `software/hwloc/vA.B/` and see your release tarballs listed.
       * Double check that the download links work
       * Double check that the link to the Git NEWS file works
+   1. Set the `$new_series_dir` variable in `software/hwloc/current/version.inc`
+      to point to the directory of the new release series.  E.g.,
+      "v1.1". It should be different from `$series_dir` now until a first
+      production release is published on this series.
+      * Double check that the latest_snapshot and latest_release links on the
+        main hwloc page return the right versions.
 
 #### Post Doxygen Documentation
 
@@ -240,15 +246,16 @@ hosting pre-release documentation after a final release is made.**
 #### Update Left-Hand Navigation
 
  * If this was the first production release of a series:
-   * Set the `$dir` variable in `software/hwloc/current/version.inc`
+   * Set the `$series_dir` variable in `software/hwloc/current/version.inc`
      to point to the directory of the new release series.  E.g.,
-     "v1.1".
+     "v1.1". It should be the same as `$new_series_dir` now.
+      * Double check that the latest_snapshot and latest_release links on the
+        main hwloc page return the right versions.
    * Edit the `projects/hwloc/nav.inc` file.
    * Label the new series as "(stable)".
    * Update the labels on the prior series to indicate that they are
      "(older)", or "(ancient)", or whatever is relevant.
- * If this is not a pre-release
-   * Edit `projects/hwloc/doc/index.php`
+ * Edit `projects/hwloc/doc/index.php`
    * Add a new link for the new release series.
 
 #### Check Everything and Git Push/PR/Merge
